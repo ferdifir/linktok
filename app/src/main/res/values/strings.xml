@@ -1,0 +1,133 @@
+<resources>
+    <string name="app_name">LinkTok</string>
+    <string name="app_tagline">Overlay event TikTok Live</string>
+
+    <!-- Status -->
+    <string name="status_idle">Tekan tombol di bawah, lalu buka game atau aplikasi lain.</string>
+    <string name="status_running">Overlay berjalan. Buka game atau aplikasi lain.</string>
+
+    <!-- Aksi utama -->
+    <string name="start_overlay">Mulai overlay</string>
+    <string name="start_server">Mulai server</string>
+    <string name="start_both">Mulai overlay + server</string>
+    <string name="stop_service">Hentikan</string>
+
+    <!-- Sumber live -->
+    <string name="section_source">Sumber live</string>
+    <string name="hint_username">@username TikTok yang live</string>
+    <string name="hint_apikey_short">API key EulerStream (opsional)</string>
+    <string name="simulate_title">Mode simulasi</string>
+    <string name="simulate_sub">Event palsu, tanpa akun TikTok</string>
+    <string name="mode_title">Mode</string>
+    <string name="mode_overlay">Overlay</string>
+    <string name="mode_server">WebSocket</string>
+    <string name="mode_both">Keduanya</string>
+    <string name="mode_hint_overlay">Popup di atas aplikasi lain. Server event tidak dibuka.</string>
+    <string name="mode_hint_server">Server event lokal untuk aplikasi lain. Tanpa popup, tanpa izin overlay.</string>
+    <string name="mode_hint_both">Popup di layar dan server event lokal aktif bersamaan.</string>
+
+    <!-- Izin -->
+    <string name="section_permissions">Izin</string>
+    <string name="perm_overlay_title">Tampil di atas aplikasi lain</string>
+    <string name="perm_overlay_ok">Popup boleh tampil di atas aplikasi lain</string>
+    <string name="perm_overlay_need">Wajib, tanpa ini popup tidak muncul</string>
+    <string name="perm_overlay_optional">Tidak wajib untuk mode WebSocket saja</string>
+    <string name="perm_notif_title">Notifikasi</string>
+    <string name="perm_notif_ok">Status overlay tampil di notifikasi</string>
+    <string name="perm_notif_need">Belum diizinkan, ketuk untuk memberi izin</string>
+    <string name="perm_battery_title">Bebas dari baterai</string>
+    <string name="perm_battery_ok">Service tidak dibatasi baterai</string>
+    <string name="perm_battery_need">Belum aktif, service bisa dimatikan saat live</string>
+    <string name="perm_state_ok">Aktif</string>
+    <string name="perm_state_need">Izinkan</string>
+    <string name="perm_state_optional">Opsional</string>
+    <string name="hint_bottom">Izin overlay wajib untuk mode Overlay dan Keduanya. Di HP Xiaomi, Oppo, Vivo, Realme: aktifkan autostart dan kunci aplikasi di daftar recent, kalau tidak Android mematikan service saat live.</string>
+
+    <!-- Alert pack -->
+    <string name="pack_title">Alert pack &amp; posisi</string>
+    <string name="pack_sub">Template, ukuran, dan letak popup</string>
+
+    <!-- Server & halaman scene (dilipat) -->
+    <string name="section_advanced">Server &amp; halaman scene</string>
+    <string name="advanced_sub_off">Server nonaktif</string>
+    <string name="advanced_sub_off_overlay">Server nonaktif (mode Overlay)</string>
+    <string name="advanced_sub_on">Server aktif: %1$s</string>
+    <string name="server_title">Server event</string>
+    <string name="server_off">Server berhenti. Tekan Mulai untuk menyalakan.</string>
+    <string name="server_off_overlay_mode">Nonaktif: mode Overlay saja.</string>
+    <string name="server_on">Server aktif</string>
+    <string name="server_url_inactive">Belum aktif</string>
+    <string name="server_clients_none">Belum ada aplikasi yang terhubung</string>
+    <string name="server_copy">Salin alamat</string>
+    <string name="server_open">Buka halaman tes</string>
+    <string name="scene_title">Halaman scene</string>
+    <string name="scene_empty">Belum ada file. Pilih file HTML.</string>
+    <string name="scene_ready">Siap: %1$s</string>
+    <string name="scene_hint">File HTML dan aset pendamping disajikan di /scene saat server aktif.</string>
+    <string name="scene_pick">Pilih HTML</string>
+    <string name="scene_replace">Ganti HTML</string>
+    <string name="scene_open">Buka halaman scene</string>
+    <string name="scene_manage">Kelola aset</string>
+    <string name="scene_manage_done">Selesai</string>
+    <string name="scene_remove">Hapus halaman scene</string>
+    <string name="scene_remove_confirm_title">Hapus halaman scene?</string>
+    <string name="scene_remove_confirm_body">File HTML dan aset pendampingnya akan dihapus dari aplikasi.</string>
+    <string name="scene_assets_none">Belum ada aset pendamping. CSS, JS, gambar bisa ditambah terpisah.</string>
+    <string name="scene_assets_ready">%1$d aset pendamping (CSS, JS, gambar, suara, …)</string>
+    <string name="scene_add_asset">Tambah aset</string>
+    <string name="scene_import_folder">Impor folder</string>
+    <string name="scene_clear_assets">Hapus semua aset</string>
+    <string name="scene_editor">Editor scene</string>
+    <string name="scene_clear_assets_confirm_title">Hapus semua aset?</string>
+    <string name="scene_clear_assets_confirm_body">Aset pendamping akan dihapus. File HTML utama tetap tersimpan.</string>
+
+    <!-- Editor kode scene (Sora Editor) -->
+    <string name="editor_title">Editor scene</string>
+    <string name="editor_back">Kembali</string>
+    <string name="editor_save">Simpan</string>
+    <string name="editor_more">Aksi lainnya</string>
+    <string name="editor_empty_title">Belum ada file</string>
+    <string name="editor_empty_body">Buat file HTML, CSS, atau JS baru, atau impor file dari HP.</string>
+    <string name="editor_empty_new">Buat file baru</string>
+    <string name="editor_empty_import">Impor file</string>
+    <string name="editor_new_file">Buat file baru</string>
+    <string name="editor_new_name_hint">Nama file (boleh pakai folder, mis. css/style.css)</string>
+    <string name="editor_new_action">Buat</string>
+    <string name="editor_import">Impor file dari HP</string>
+    <string name="editor_rename">Ganti nama file</string>
+    <string name="editor_rename_hint">Nama baru</string>
+    <string name="editor_rename_action">Ganti nama</string>
+    <string name="editor_set_main">Jadikan halaman utama</string>
+    <string name="editor_delete">Hapus file</string>
+    <string name="editor_open_page">Buka halaman scene</string>
+    <string name="editor_license">Lisensi editor</string>
+    <string name="editor_license_title">Lisensi editor kode</string>
+    <string name="editor_license_body">Editor kode di aplikasi ini memakai Sora Editor (Rosemoe) dengan lisensi GNU LGPL v2.1, serta Monarch / monarch-language-pack untuk pewarnaan sintaks (Apache 2.0). Library dipakai tanpa modifikasi. Kode sumber: github.com/Rosemoe/sora-editor dan github.com/dingyi222666/monarch-kt.</string>
+    <string name="editor_name_invalid">Nama file tidak valid</string>
+    <string name="editor_status_saved">Tersimpan</string>
+    <string name="editor_status_unsaved">Belum disimpan</string>
+    <string name="editor_status_main">halaman utama</string>
+    <string name="editor_status_saving">Menyimpan…</string>
+    <string name="editor_status_loading">Membuka %1$s…</string>
+    <string name="editor_status_no_file">Belum ada file</string>
+    <string name="editor_save_failed">Gagal menyimpan: %1$s</string>
+    <string name="editor_create_failed">Gagal membuat file: %1$s</string>
+    <string name="editor_import_failed">Gagal mengimpor: %1$s</string>
+    <string name="editor_rename_failed">Gagal mengganti nama: %1$s</string>
+    <string name="editor_delete_failed">Gagal menghapus: %1$s</string>
+    <string name="editor_set_main_failed">Gagal menjadikan halaman utama: %1$s</string>
+    <string name="editor_open_failed">Gagal membuka %1$s: %2$s</string>
+    <string name="editor_imported">Diimpor: %1$s</string>
+    <string name="editor_renamed">Nama diganti: %1$s</string>
+    <string name="editor_deleted">File dihapus</string>
+    <string name="editor_set_main_done">%1$s sekarang jadi halaman utama</string>
+    <string name="editor_delete_confirm_title">Hapus file ini?</string>
+    <string name="editor_delete_confirm_body">%1$s akan dihapus dari folder scene.</string>
+    <string name="editor_set_main_confirm_title">Jadikan halaman utama?</string>
+    <string name="editor_set_main_confirm_body">Isi %1$s akan menggantikan halaman utama sekarang dan file itu menjadi index.html. Jika file ada di subfolder, cek ulang path aset relatifnya.</string>
+    <string name="editor_open_requires_server">Tekan Mulai dulu di layar utama</string>
+    <string name="editor_open_requires_scene">Belum ada halaman utama</string>
+    <string name="editor_open_unavailable">Buka browser lalu ketik %1$s</string>
+    <string name="cancel">Batal</string>
+    <string name="delete">Hapus</string>
+</resources>

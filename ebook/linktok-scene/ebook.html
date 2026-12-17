@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Ebook: Bikin Aplikasi Live TikTok Interaktif dengan Chatbot AI Gratis — Edisi revisi — rancang panggung, buat brief, rakit kode, dan uji di HP">
+<title>Bikin Aplikasi Live TikTok Interaktif dengan Chatbot AI Gratis</title>
+<style>
+:root {
+    --paper: #faf6ee;
+    --paper-deep: #f1e8d8;
+    --ink: #1d1c22;
+    --ink-soft: #3c3942;
+    --muted: #6f675e;
+    --line: #e2d7c4;
+    --accent: #b3541e;
+    --accent-soft: #f3dfc9;
+    --teal: #14595f;
+    --night: #101a24;
+    --night-2: #1a2836;
+    --code-bg: #131922;
+    --code-fg: #ece6d8;
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--teal); }
+
+/* ---------- progress + topbar ---------- */
+.progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: transparent;
+    z-index: 60;
+}
+.progress span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--accent), #e09a4a);
+}
+
+.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px clamp(18px, 4vw, 40px);
+    background: rgba(250, 246, 238, 0.9);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(10px);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+}
+.topbar-title {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.topbar-toc {
+    flex: none;
+    padding: 7px 13px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.5);
+}
+.topbar-toc:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- cover ---------- */
+.cover {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    padding: clamp(36px, 8vh, 84px) clamp(24px, 7vw, 92px);
+    background:
+        radial-gradient(120% 80% at 85% 12%, rgba(224, 154, 74, 0.22), transparent 55%),
+        radial-gradient(90% 70% at 8% 92%, rgba(30, 120, 130, 0.28), transparent 60%),
+        linear-gradient(160deg, #0c141d 0%, #132131 52%, #0b1118 100%);
+    color: #f7f0e2;
+    overflow: hidden;
+}
+.cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(80% 70% at 50% 40%, #000 20%, transparent 78%);
+    pointer-events: none;
+}
+.cover > * { position: relative; z-index: 1; }
+.cover-kicker {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #e7b274;
+}
+.cover-main { max-width: 900px; }
+.cover h1 {
+    margin: 20px 0 0;
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(2.3rem, 7.2vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: -0.02em;
+    color: #fbf5e9;
+    text-wrap: balance;
+}
+.cover-rule {
+    width: 76px;
+    height: 4px;
+    margin: 30px 0 22px;
+    background: var(--accent);
+    border-radius: 2px;
+}
+.cover-sub {
+    margin: 0;
+    max-width: 640px;
+    font-family: var(--sans);
+    font-size: clamp(1rem, 2.2vw, 1.28rem);
+    line-height: 1.55;
+    color: #cfd8e0;
+}
+.cover-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 22px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #93a3b1;
+}
+.cover-foot span:first-child { color: #e7b274; }
+
+/* ---------- book layout ---------- */
+.book {
+    width: min(100%, 820px);
+    margin: 0 auto;
+    padding: 0 clamp(18px, 5vw, 34px);
+}
+.chapter {
+    padding: clamp(46px, 8vh, 86px) 0 12px;
+}
+.chapter + .chapter {
+    margin-top: 28px;
+    border-top: 1px solid var(--line);
+}
+.chapter--front { padding-top: clamp(34px, 6vh, 60px); }
+
+.chapter-head { margin-bottom: 34px; }
+.eyebrow {
+    margin: 0 0 10px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.chapter-head h1 {
+    margin: 0;
+    font-size: clamp(1.95rem, 5.2vw, 2.85rem);
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    text-wrap: balance;
+}
+
+h2 {
+    margin: 2.7em 0 0.7em;
+    font-family: var(--sans);
+    font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    scroll-margin-top: 76px;
+}
+h3 {
+    margin: 2em 0 0.5em;
+    font-family: var(--sans);
+    font-size: 1.08rem;
+    line-height: 1.35;
+    color: var(--ink-soft);
+    scroll-margin-top: 76px;
+}
+h4 {
+    margin: 1.6em 0 0.4em;
+    font-family: var(--sans);
+    font-size: 1rem;
+    color: var(--ink-soft);
+    scroll-margin-top: 76px;
+}
+h2 + p, h3 + p, h4 + p { margin-top: 0; }
+
+p { margin: 0.85em 0; color: var(--ink-soft); }
+strong { color: var(--ink); font-weight: 700; }
+.chapter-body > p:first-of-type { font-size: 1.06em; }
+
+ul, ol { margin: 0.8em 0 1.1em; padding-left: 1.45em; color: var(--ink-soft); }
+li { margin: 0.42em 0; padding-left: 0.2em; }
+li::marker { color: var(--accent); }
+li.task { list-style: none; display: flex; gap: 10px; align-items: flex-start; margin-left: -1.45em; }
+li.task input { margin-top: 0.45em; accent-color: var(--accent); width: 15px; height: 15px; flex: none; }
+
+hr { margin: 2.2em 0; border: 0; height: 1px; background: var(--line); }
+
+code {
+    font-family: var(--mono);
+    font-size: 0.84em;
+    background: var(--paper-deep);
+    color: #7a3a14;
+    padding: 0.12em 0.36em;
+    border-radius: 4px;
+    word-break: break-word;
+}
+pre {
+    margin: 1.2em 0;
+    padding: 18px 20px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    -webkit-overflow-scrolling: touch;
+}
+pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font-size: 1em;
+    white-space: pre;
+    word-break: normal;
+}
+pre.prompt code {
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+pre.diagram { background: #182330; }
+
+blockquote {
+    margin: 1.3em 0;
+    padding: 14px 20px;
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    color: #3a2f26;
+    font-style: italic;
+}
+blockquote p { margin: 0; color: inherit; }
+blockquote p + p { margin-top: 0.7em; }
+blockquote code { background: rgba(255, 255, 255, 0.5); color: #7a3a14; font-style: normal; }
+
+.table-wrap {
+    margin: 1.3em 0;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #fffdf8;
+    -webkit-overflow-scrolling: touch;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--sans);
+    font-size: 0.86rem;
+    line-height: 1.5;
+}
+th {
+    padding: 11px 14px;
+    background: #1b2836;
+    color: #f5efe2;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+td {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-soft);
+    vertical-align: top;
+}
+tbody tr:nth-child(even) td { background: #faf4e9; }
+td code, th code { font-size: 0.86em; white-space: nowrap; word-break: normal; }
+th code { background: rgba(255, 255, 255, 0.14); color: #f5efe2; }
+
+ol.toc-list {
+    list-style: none;
+    counter-reset: toc;
+    padding: 0;
+    margin: 1.3em 0 0;
+    display: grid;
+    gap: 10px;
+}
+ol.toc-list li {
+    counter-increment: toc;
+    margin: 0;
+    padding: 0;
+    background: #fffdf8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    transition: border-color 160ms ease, transform 160ms ease;
+}
+ol.toc-list li:hover { border-color: var(--accent); transform: translateX(3px); }
+ol.toc-list li a {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 13px 16px;
+    color: var(--ink);
+    text-decoration: none;
+    font-family: var(--sans);
+    font-size: 0.92rem;
+    line-height: 1.45;
+}
+ol.toc-list li a::before {
+    content: counter(toc, decimal-leading-zero);
+    flex: none;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--accent);
+    letter-spacing: 0.04em;
+}
+
+/* ---------- footer ---------- */
+.colophon {
+    margin-top: 70px;
+    padding: 34px 0 60px;
+    border-top: 1px solid var(--line);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--muted);
+    text-align: center;
+}
+.colophon strong { color: var(--ink-soft); }
+
+@media (max-width: 560px) {
+    body { font-size: 17px; }
+    .cover { padding-top: 48px; }
+    .chapter { padding-top: 40px; }
+    pre { padding: 14px 15px; font-size: 0.74rem; border-radius: 10px; }
+    table { font-size: 0.8rem; }
+    th, td { padding: 9px 11px; }
+    .topbar { font-size: 11.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
+}
+
+@media print {
+    @page { size: A4; margin: 19mm 17mm 20mm; }
+    @page :first { margin: 0; }
+    body { background: #fff; color: #111; font-size: 10.5pt; line-height: 1.6; }
+    .progress, .topbar { display: none !important; }
+    .cover {
+        min-height: 0;
+        height: 297mm;
+        padding: 26mm 20mm;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    .cover::after { display: none; }
+    .book { width: 100%; padding: 0; }
+    .chapter {
+        padding: 0;
+        margin: 0 !important;
+        border: 0 !important;
+        page-break-before: always;
+        break-before: page;
+    }
+    .chapter--front { page-break-before: auto; break-before: auto; }
+    .chapter-head { margin-bottom: 18px; }
+    #daftar-isi { page-break-before: always; break-before: page; }
+    ol.toc-list { page-break-inside: avoid; break-inside: avoid; }
+    h2, h3, h4 { page-break-after: avoid; break-after: avoid; }
+    p, li { orphans: 3; widows: 3; }
+    pre {
+        padding: 14px 16px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-size: 8pt;
+        box-shadow: none;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    pre.prompt { page-break-inside: auto; break-inside: auto; }
+    pre code { white-space: pre-wrap; }
+    blockquote, table, .table-wrap { page-break-inside: avoid; break-inside: avoid; }
+    p:has(+ blockquote) { page-break-after: avoid; break-after: avoid; }
+    .table-wrap { overflow: visible; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    a { color: inherit; text-decoration: none; }
+    .colophon { page-break-inside: avoid; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<header class="topbar">
+    <a class="topbar-title" href="#cover">Bikin Aplikasi Live TikTok Interaktif dengan Chatbot AI Gratis</a>
+    <a class="topbar-toc" href="#daftar-isi">Daftar isi</a>
+</header>
+
+<section class="cover" id="cover" aria-label="Sampul">
+    <p class="cover-kicker">Ebook Praktis · Edisi 1</p>
+    <div class="cover-main">
+        <h1>Bikin Aplikasi Live TikTok Interaktif dengan Chatbot AI Gratis</h1>
+        <div class="cover-rule" aria-hidden="true"></div>
+        <p class="cover-sub">Edisi revisi — rancang panggung, buat brief, rakit kode, dan uji di HP</p>
+    </div>
+    <div class="cover-foot">
+        <span>HP Only</span>
+        <span>Tanpa laptop</span>
+        <span>Tanpa backend</span>
+        <span>Bahasa Indonesia</span>
+    </div>
+</section>
+
+<main class="book">
+<section class="chapter chapter--front" id="pembuka">
+<div class="chapter-body">
+<hr>
+<h2 id="pembuka-tentang-buku-ini">Tentang buku ini</h2>
+<p>Buku ini mengajarkan satu alur kerja yang bisa kamu ulangi untuk ide apa pun:</p>
+<ol><li><code>LinkTok</code> menangkap event TikTok Live dari HP.</li><li><code>LinkTok</code> mengirim event itu ke WebSocket lokal di HP yang sama.</li><li>Halaman HTML/JS yang kamu bangun bereaksi terhadap event tersebut.</li><li><code>LinkTok</code> juga menyajikan halaman HTML/JS-mu di <code>/scene/</code>, jadi Chrome tinggal membukanya tanpa server tambahan.</li></ol>
+<p>Semua kode halaman dibuat dengan bantuan <strong>chatbot AI gratis</strong> — tanpa coding agent berbayar, tanpa laptop, tanpa backend. Kamu cukup memegang HP Android, mengetik prompt, menempel kode, lalu menguji hasilnya dengan mode simulasi <code>LinkTok</code>.</p>
+<p>Buku ini memakai dua studi kasus dari naskah asal untuk melatih cara menerjemahkan event menjadi prompt: <strong>Salty Spitoon</strong>, panggung 3D pintu klub bawah laut tempat penjaga bernama Reg menguji penonton, dan <strong>Layar Kutipan &amp; Suasana</strong>, panggung kutipan yang berubah suasana mengikuti tag komentar. Keduanya hanya contoh analisis; untuk membangun panggung sendiri gunakan brief orisinal, bukan meniru karakter atau aset pihak lain.</p>
+<h2 id="pembuka-untuk-siapa-buku-ini">Untuk siapa buku ini</h2>
+<ul><li>Streamer yang ingin membuat live TikTok lebih interaktif.</li><li>Pembuat konten yang pernah memakai OBS + alert, tapi ingin bereaksi lebih dari sekadar popup.</li><li>Pemula yang belum bisa menulis kode dan mau belajar lewat prompt yang terarah.</li><li>Siapa pun yang penasaran bagaimana event TikTok bisa menggerakkan halaman web di HP.</li></ul>
+<p>Kamu tidak perlu paham JavaScript untuk membaca buku ini. Kalau nanti ada kode yang perlu diubah sedikit, setiap perubahan selalu disertai prompt siap pakai.</p>
+<h2 id="pembuka-yang-perlu-disiapkan">Yang perlu disiapkan</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Kebutuhan</th><th style="text-align:left">Keterangan</th></tr></thead><tbody><tr><td style="text-align:left">HP Android</td><td style="text-align:left">Android 8 ke atas. <code>LinkTok</code> diuji di Android 14.</td></tr><tr><td style="text-align:left">APK <code>LinkTok</code></td><td style="text-align:left">Aplikasi penangkap event TikTok Live.</td></tr><tr><td style="text-align:left">Chrome</td><td style="text-align:left">Browser untuk membuka halaman scene.</td></tr><tr><td style="text-align:left">Editor HP (opsional)</td><td style="text-align:left"><code>LinkTok</code> sudah punya <strong>Editor scene</strong> bawaan untuk membuat/menyunting file HTML, CSS, dan JS. Aplikasi editor lain seperti Acode atau Spck tetap bisa dipakai, dan tidak perlu Termux karena halaman disajikan oleh <code>LinkTok</code>.</td></tr><tr><td style="text-align:left">Chatbot AI gratis</td><td style="text-align:left">ChatGPT, Gemini, Claude, DeepSeek, atau lainnya yang bisa dibuka dari HP.</td></tr><tr><td style="text-align:left">Akun TikTok</td><td style="text-align:left">Untuk uji akhir. Mode simulasi tidak memerlukannya.</td></tr></tbody></table></div>
+<h2 id="pembuka-cara-membaca-buku-ini">Cara membaca buku ini</h2>
+<ul><li><strong>Bab 1</strong> menjelaskan cara kerja sistem dan menyiapkan <code>LinkTok</code> dalam 10 menit.</li><li><strong>Bab 2</strong> membantu mengubah ide menjadi Scene Brief dengan arah visual, mekanik, state, dan tes.</li><li><strong>Bab 3</strong> berisi System Contract, Scene Brief dan Acceptance Test.</li><li><strong>Bab 4</strong> memandu merakit, menjalankan, dan menguji hasil kode.</li><li><strong>Bab 5</strong> berisi jurus debugging saat hasil AI tidak berjalan mulus.</li><li><strong>Bab 6</strong> menyediakan empat blueprint ide yang bisa langsung dipakai.</li><li><strong>Lampiran</strong> berisi contekan kontrak JSON <code>LinkTok</code> dan template reset chat.</li></ul>
+<p>Jalur cepat: Bab 1 → System Contract Bab 3.2 + brief Bab 3.7 atau Bab 6 → Bab 4. Jalur ide sendiri: Bab 1 → Bab 2.4 → review dan implementasi Bab 3 → Bab 4 → Bab 5 untuk revisi. Tujuan buku bukan sekadar kode berjalan, melainkan panggung orisinal yang menarik, stabil, dan dapat diuji.</p>
+<h2 id="daftar-isi">Daftar isi</h2>
+<ol class="toc-list"><li><a href="#bab-1">Bab 1 — Cara Kerja &amp; Persiapan 10 Menit (HP Only)</a></li><li><a href="#bab-2">Bab 2 — Meracik Ide dari 8 Sinyal Penonton</a></li><li><a href="#bab-3">Bab 3 — Prompt Utama (Siap Copy-Paste)</a></li><li><a href="#bab-4">Bab 4 — Rakit, Jalankan, dan Uji Simulasi di HP</a></li><li><a href="#bab-5">Bab 5 — Jurus Debugging &amp; Anti-Error Bareng AI</a></li><li><a href="#bab-6">Bab 6 — 4 Blueprint Ide Lain Tinggal Pakai</a></li><li><a href="#lampiran">Lampiran — Contekan JSON &amp; Template Reset Chat</a></li></ol>
+<hr>
+<p><em>Catatan versi: naskah ini mengikuti <code>LinkTok</code> dengan mode Overlay / WebSocket / Keduanya, kartu <strong>Halaman scene</strong> untuk menyajikan HTML di <code>/scene/</code>, <strong>Editor scene</strong> bawaan untuk menyunting HTML/CSS/JS (termasuk file hasil chatbot yang namanya bukan <code>index.html</code>), dan kontrak event delapan jenis. Kontrak bersumber dari naskah awal; edisi ini belum menguji ulang APK. Angka batas scene adalah rancangan aplikasi. Periksa kembali layar Server event di aplikasi kalau alamat WebSocket di HP-mu berbeda.</em></p>
+</div>
+</section>
+<section class="chapter" id="bab-1">
+<header class="chapter-head">
+<p class="eyebrow">Bab 1</p>
+<h1>Cara Kerja &amp; Persiapan 10 Menit (HP Only)</h1>
+</header>
+<div class="chapter-body">
+<h2 id="bab-1-1-1-tiga-bagian-yang-saling-terhubung">1.1 Tiga bagian yang saling terhubung</h2>
+<p>Bayangkan live TikTok sebagai keramaian. Setiap ada penonton masuk, berkomentar, memberi like, atau mengirim gift, keramaian itu mengeluarkan sinyal. Tugas kita adalah menangkap sinyal tersebut lalu mengubahnya menjadi reaksi di layar.</p>
+<p>Ada tiga bagian:</p>
+<pre><code>TikTok Live
+    │  follow, comment, gift, like, share, join, room
+    ▼
+LinkTok (HP yang sama)
+    │  WebSocket lokal: ws://127.0.0.1:8080/live
+    │  Server file lokal: http://127.0.0.1:8080/scene/
+    ▼
+Halaman HTML/JS milikmu
+    │  gambar, suara, animasi, teks
+    ▼
+Layar live (di-capture TikTok)</code></pre>
+<ul><li><strong>TikTok</strong> adalah sumber event. Aplikasi TikTok sendiri yang menangkap layar saat live, jadi <code>LinkTok</code> tidak perlu merekam atau meng-encode apa pun.</li><li><strong><code>LinkTok</code></strong> membaca event TikTok Live, menampilkannya sebagai overlay bila diminta, dan menyiarkannya lewat WebSocket lokal.</li><li><strong>Halaman HTML/JS</strong> adalah panggungmu. Halaman ini bisa berupa apa saja: layar kutipan, game mini, papan peringkat, atau panggung 3D. <code>LinkTok</code> sekaligus menyajikannya lewat <code>/scene/</code>, jadi Chrome cukup membuka alamat itu.</li></ul>
+<p>Karena WebSocket hanya mendengarkan di <code>127.0.0.1</code>, semua komunikasi terjadi di dalam HP yang sama. Tidak ada port yang dibuka ke Wi-Fi atau internet. Ini disengaja: lebih aman dan tidak bergantung pada jaringan.</p>
+<h2 id="bab-1-1-2-tiga-mode-linktok">1.2 Tiga mode LinkTok</h2>
+<p><code>LinkTok</code> punya tiga pilihan mode di layar utama:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Mode</th><th style="text-align:left">Overlay popup</th><th style="text-align:left">Server WebSocket</th><th style="text-align:left">Izin overlay</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Overlay</strong></td><td style="text-align:left">Hidup</td><td style="text-align:left">Mati</td><td style="text-align:left">Wajib</td></tr><tr><td style="text-align:left"><strong>WebSocket</strong></td><td style="text-align:left">Mati</td><td style="text-align:left">Hidup</td><td style="text-align:left">Tidak wajib</td></tr><tr><td style="text-align:left"><strong>Keduanya</strong></td><td style="text-align:left">Hidup</td><td style="text-align:left">Hidup</td><td style="text-align:left">Wajib</td></tr></tbody></table></div>
+<ul><li>Pilih <strong>WebSocket</strong> kalau kamu hanya butuh halaman HTML/JS bereaksi dan tidak ingin popup bawaan menutupi layar.</li><li>Pilih <strong>Overlay</strong> kalau kamu hanya ingin popup + TTS bawaan <code>LinkTok</code>.</li><li>Pilih <strong>Keduanya</strong> kalau ingin popup bawaan dan halaman scene berjalan bersamaan.</li></ul>
+<p>Pilihan mode disimpan otomatis dan <strong>dikunci selama service berjalan</strong>. Kalau ingin mengganti mode, tekan <strong>Hentikan</strong> dulu, baru pilih mode lain.</p>
+<h2 id="bab-1-1-3-delapan-sinyal-penonton">1.3 Delapan sinyal penonton</h2>
+<p><code>LinkTok</code> mengirim delapan jenis event dalam format JSON. Bentuk lengkapnya ada di Lampiran, tetapi ringkasnya:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Event</th><th style="text-align:left">Isi utama</th><th style="text-align:left">Kapan muncul</th></tr></thead><tbody><tr><td style="text-align:left"><code>comment</code></td><td style="text-align:left"><code>username</code>, <code>message</code></td><td style="text-align:left">Penonton menulis komentar</td></tr><tr><td style="text-align:left"><code>gift</code></td><td style="text-align:left"><code>username</code>, <code>giftName</code>, <code>count</code>, <code>coins</code></td><td style="text-align:left">Penonton mengirim gift</td></tr><tr><td style="text-align:left"><code>like</code></td><td style="text-align:left"><code>username</code>, <code>count</code></td><td style="text-align:left">Gelombang like (biasanya 1–5 per event)</td></tr><tr><td style="text-align:left"><code>follow</code></td><td style="text-align:left"><code>username</code></td><td style="text-align:left">Penonton baru mengikuti</td></tr><tr><td style="text-align:left"><code>share</code></td><td style="text-align:left"><code>username</code></td><td style="text-align:left">Penonton membagikan live</td></tr><tr><td style="text-align:left"><code>join</code></td><td style="text-align:left"><code>username</code></td><td style="text-align:left">Penonton masuk ruang live</td></tr><tr><td style="text-align:left"><code>room</code></td><td style="text-align:left"><code>count</code></td><td style="text-align:left">Jumlah penonton di ruang</td></tr><tr><td style="text-align:left"><code>status</code></td><td style="text-align:left"><code>state</code>, <code>message</code></td><td style="text-align:left">Status sambungan ke TikTok</td></tr></tbody></table></div>
+<p>Event penonton dapat membawa <code>ts</code> dalam milidetik; jangan bergantung pada keberadaannya, dan contoh status tidak memuatnya. Anggap saja delapan sinyal ini sebagai bahan mentah. Bab 2 akan membantu mengubahnya menjadi ide.</p>
+<p><strong>Dua status yang berbeda:</strong> socket terbuka berarti halaman terhubung ke LinkTok, belum tentu LinkTok terhubung ke TikTok. Tampilkan keduanya terpisah. Saat scene dibuka dari LinkTok, port URL halaman menjadi pilihan pertama untuk WebSocket, diikuti port terakhir yang berhasil dan port cadangan.</p>
+<h2 id="bab-1-1-4-persiapan-10-menit">1.4 Persiapan 10 menit</h2>
+<h3 id="bab-1-langkah-1-pasang-dan-buka-linktok">Langkah 1 — Pasang dan buka LinkTok</h3>
+<p>Pasang APK <code>LinkTok</code>, lalu buka. Di layar utama ada kartu izin berisi tiga baris:</p>
+<ul><li><strong>Tampil di atas aplikasi lain</strong> — hanya wajib untuk mode Overlay dan Keduanya.</li><li><strong>Notifikasi</strong> — agar service foreground tidak dimatikan diam-diam.</li><li><strong>Bebas dari baterai</strong> — agar Android tidak menghentikan service saat layar terkunci.</li></ul>
+<p>Di HP Xiaomi, Oppo, Vivo, atau Realme, aktifkan juga <strong>autostart</strong> dan <strong>kunci aplikasi</strong> di daftar recent. Tanpa itu, Android sering mematikan service di tengah live.</p>
+<h3 id="bab-1-langkah-2-pilih-mode-websocket">Langkah 2 — Pilih mode WebSocket</h3>
+<p>Di kartu <strong>Mode</strong>, pilih <strong>WebSocket</strong>. Untuk mode ini kamu tidak perlu memberi izin overlay. Kalau nanti ingin popup bawaan juga muncul, hentikan service dan pilih <strong>Keduanya</strong>.</p>
+<h3 id="bab-1-langkah-3-nyalakan-mode-simulasi-dan-tekan-mulai">Langkah 3 — Nyalakan mode simulasi dan tekan Mulai</h3>
+<p>Nyalakan saklar <strong>Mode simulasi</strong> agar <code>LinkTok</code> memancarkan event palsu tanpa perlu akun TikTok. Tekan <strong>Mulai</strong>.</p>
+<p>Di kartu <strong>Server event</strong> akan tampil:</p>
+<ul><li>Status <strong>Server aktif</strong>.</li><li>Alamat WebSocket, biasanya <code>ws://127.0.0.1:8080/live</code>.</li><li>Tombol <strong>Salin</strong> dan <strong>Buka halaman tes</strong>.</li></ul>
+<p>Kalau port 8080 sedang dipakai aplikasi lain, <code>LinkTok</code> otomatis mencoba 8081 sampai 8089. Selalu pakai alamat yang tertulis di kartu Server event, bukan hafalan.</p>
+<h3 id="bab-1-langkah-4-buka-halaman-tes">Langkah 4 — Buka halaman tes</h3>
+<p>Tekan <strong>Buka halaman tes</strong>. Browser akan membuka <code>http://127.0.0.1:8080/</code>. Di sana ada tombol-tombol untuk memancing event palsu dan log JSON real-time. Halaman ini adalah alat uji pertamamu: kalau log di halaman tes bergerak, berarti <code>LinkTok</code> sudah bekerja.</p>
+<h3 id="bab-1-langkah-5-siapkan-halaman-scene-di-linktok">Langkah 5 — Siapkan halaman scene di LinkTok</h3>
+<p>Kamu tidak perlu memasang server lokal atau Termux. <code>LinkTok</code> sudah punya server file sendiri yang berjalan bersama server event (mode <strong>WebSocket</strong> atau <strong>Keduanya</strong>).</p>
+<ol><li>Simpan kode HTML dari chatbot. Ada dua cara:</li></ol>
+<ul><li><strong>Memakai Editor scene bawaan <code>LinkTok</code></strong> — tekan <strong>Editor scene</strong> di kartu Halaman scene, pilih <strong>Buat file baru</strong> (mis. <code>index.html</code>, atau <code>css/style.css</code> untuk file pendamping), tempel kode, lalu tekan <strong>Simpan</strong>. Tidak perlu aplikasi lain.</li><li><strong>Memakai editor HP</strong> seperti Acode atau Spck, lalu tekan <strong>Pilih HTML</strong> di kartu <strong>Halaman scene</strong> dan pilih file tersebut. Nama file tidak harus <code>index.html</code>: file HTML apa pun (mis. <code>gemini-code-….html</code>) disimpan sebagai halaman utama dan namanya tetap ditampilkan. File <code>.html</code>/<code>.htm</code> lain bisa dijadikan halaman utama lewat <strong>Editor scene → Jadikan halaman utama</strong>.</li></ul>
+<ol><li>Kalau halaman memakai file pendamping (CSS, JS, gambar, suara), tambahkan lewat <strong>Editor scene</strong> (buat file dengan path seperti <code>css/style.css</code> atau impor file), <strong>Tambah aset</strong>, atau <strong>Impor folder</strong>.</li><li>Setelah service berjalan, tekan <strong>Buka halaman scene</strong>. Chrome akan membuka <code>http://127.0.0.1:8080/scene/</code> (port mengikuti kartu Server event). Bisa juga dari <strong>Editor scene → menu ⋮ → Buka halaman scene</strong>.</li></ol>
+<p>Halaman disajikan dari HP yang sama, jadi tetap bisa diuji berdampingan dengan halaman tes <code>LinkTok</code>.</p>
+<p>Kenapa tidak langsung buka file HTML dengan <code>file://</code>? Chrome Android modern sering mengalihkan <code>file://</code> ke <code>content://media/...</code>, sehingga <code>localStorage</code> dan beberapa fitur browser gagal berjalan. Halaman juga akan terblokir begitu memakai modul JavaScript, <code>fetch</code>, atau beberapa file terpisah. Karena itu, pakai fitur <strong>Halaman scene</strong> di <code>LinkTok</code> sejak awal.</p>
+<p>Kalau halaman memakai file pendamping, tulis path-nya relatif terhadap <code>index.html</code> — misalnya <code>style.css</code>, <code>app.js</code>, atau <code>assets/gambar.png</code>. Halaman disajikan di folder <code>/scene/</code>, jadi path yang diawali garis miring (<code>/style.css</code>) akan menunjuk ke akar server dan tidak ditemukan.</p>
+<h2 id="bab-1-1-5-cek-kesiapan">1.5 Cek kesiapan</h2>
+<p>Centang semuanya sebelum lanjut:</p>
+<ul><li class="task"><input type="checkbox" disabled><span><code>LinkTok</code> terpasang dan bisa dibuka.</span></li><li class="task"><input type="checkbox" disabled><span>Mode <strong>WebSocket</strong> aktif dan service berjalan.</span></li><li class="task"><input type="checkbox" disabled><span>Kartu Server event menampilkan <strong>Server aktif</strong> dan alamat WebSocket.</span></li><li class="task"><input type="checkbox" disabled><span>Halaman tes terbuka dan menampilkan log saat tombol event palsu ditekan.</span></li><li class="task"><input type="checkbox" disabled><span>Kartu Halaman scene menampilkan nama file HTML utama (boleh nama asli dari chatbot, tidak harus <code>index.html</code>) dan aset pendamping bila ada.</span></li><li class="task"><input type="checkbox" disabled><span>Tombol <strong>Buka halaman scene</strong> membuka <code>http://127.0.0.1:8080/scene/</code> di Chrome.</span></li><li class="task"><input type="checkbox" disabled><span><strong>Editor scene</strong> bisa membuka file HTML utama dan menampilkan isinya.</span></li><li class="task"><input type="checkbox" disabled><span>Satu chatbot AI gratis sudah terbuka di tab lain.</span></li></ul>
+<p>Kalau semua sudah tercentang, kamu siap meracik ide di bab berikutnya.</p>
+</div>
+</section>
+<section class="chapter" id="bab-2">
+<header class="chapter-head">
+<p class="eyebrow">Bab 2</p>
+<h1>Meracik Ide dari 8 Sinyal Penonton</h1>
+</header>
+<div class="chapter-body">
+<h2 id="bab-2-2-1-peta-ide-per-event">2.1 Peta ide per event</h2>
+<p>Delapan event <code>LinkTok</code> bukan sekadar daftar fitur. Masing-masing punya karakter yang cocok untuk jenis reaksi berbeda.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Event</th><th style="text-align:left">Karakter</th><th style="text-align:left">Cocok untuk</th></tr></thead><tbody><tr><td style="text-align:left"><code>comment</code></td><td style="text-align:left">Paling kaya: ada teks bebas</td><td style="text-align:left">Kuis, voting, kutipan, tebakan, pemicu kata kunci, percakapan dengan karakter</td></tr><tr><td style="text-align:left"><code>gift</code></td><td style="text-align:left">Paling bernilai dan mencolok</td><td style="text-align:left">Efek besar, VIP, spawn monster, hadiah, papan donatur</td></tr><tr><td style="text-align:left"><code>like</code></td><td style="text-align:left">Ringan dan sering datang berkelompok</td><td style="text-align:left">Meteran, nyawa, suhu, progres bar, latar yang makin hidup</td></tr><tr><td style="text-align:left"><code>follow</code></td><td style="text-align:left">Langka dan personal</td><td style="text-align:left">Sambutan nama, stempel, bunyi khas, penghitung</td></tr><tr><td style="text-align:left"><code>share</code></td><td style="text-align:left">Setengah langka</td><td style="text-align:left">Pengali skor, pintu rahasia, ucapan terima kasih</td></tr><tr><td style="text-align:left"><code>join</code></td><td style="text-align:left">Sangat sering saat live ramai</td><td style="text-align:left">Sapaan singkat, denyut penonton, tidak cocok untuk efek besar</td></tr><tr><td style="text-align:left"><code>room</code></td><td style="text-align:left">Angka agregat</td><td style="text-align:left">Target penonton, skala suasana, indikator "ramai/sepi"</td></tr><tr><td style="text-align:left"><code>status</code></td><td style="text-align:left">Bukan aksi penonton</td><td style="text-align:left">Indikator sambungan, pesan error, overlay "menunggu live"</td></tr></tbody></table></div>
+<p>Aturan praktisnya:</p>
+<ul><li><strong>Komentar adalah otak interaksi.</strong> Kalau idemu butuh penonton melakukan sesuatu, hampir pasti lewat <code>comment</code>.</li><li><strong>Gift adalah momen panggung.</strong> Satu gift layak mendapat reaksi yang lebih besar daripada satu komentar.</li><li><strong>Like adalah latar.</strong> Jangan jadikan like satu-satunya sumber hiburan; gelombangnya kecil dan cepat.</li><li><strong>Join dan room adalah pengiring.</strong> Pakai untuk memperkaya suasana, bukan sebagai pusat permainan.</li></ul>
+<h2 id="bab-2-2-2-studi-kasus-salty-spitoon">2.2 Studi kasus: Salty Spitoon</h2>
+<p>Salty Spitoon adalah panggung 3D di mana penonton datang ke pintu klub bawah laut. Di pintu ada Reg, penjaga yang menilai apakah penonton cukup tangguh untuk masuk.</p>
+<p>Pemetaannya ke delapan sinyal:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Event</th><th style="text-align:left">Reaksi di Salty Spitoon</th></tr></thead><tbody><tr><td style="text-align:left"><code>comment</code></td><td style="text-align:left">Penonton masuk antrean, ditanya, lalu komentarnya dinilai. Ada kata kunci pemicu dan aturan konten.</td></tr><tr><td style="text-align:left"><code>gift</code></td><td style="text-align:left">Pengirim langsung masuk sebagai VIP tanpa uji. Pintu dibuka lebar, ada konfeti dan papan VIP.</td></tr><tr><td style="text-align:left"><code>like</code></td><td style="text-align:left">Menggerakkan Toughness Meter dan memicu reaksi ringan seperti hujan hati.</td></tr><tr><td style="text-align:left"><code>follow</code></td><td style="text-align:left">Reaksi ringan dan sapaan.</td></tr><tr><td style="text-align:left"><code>share</code></td><td style="text-align:left">Reaksi ringan.</td></tr><tr><td style="text-align:left"><code>join</code></td><td style="text-align:left">Menambah ramai suasana, tidak semua disapa satu per satu.</td></tr><tr><td style="text-align:left"><code>room</code></td><td style="text-align:left">Menjadi konteks skala panggung.</td></tr><tr><td style="text-align:left"><code>status</code></td><td style="text-align:left">Menentukan apakah panggung menampilkan pesan menunggu atau siap.</td></tr></tbody></table></div>
+<p>Pelajaran penting dari Salty Spitoon:</p>
+<ol><li><strong>Satu event utama, satu alur.</strong> Komentar memicu antrean dan penilaian, bukan lima hal sekaligus.</li><li><strong>Gift punya jalur khusus.</strong> Penonton yang memberi hadiah tidak ikut antrean panjang.</li><li><strong>Antrean mencegah tabrakan.</strong> Kalau sepuluh komentar datang berbarengan, panggung tetap memprosesnya satu per satu.</li><li><strong>Semua masuk lewat satu pintu.</strong> Baik event dari TikTok maupun tombol simulasi memanggil fungsi yang sama, sehingga mode simulasi benar-benar mewakili kondisi asli.</li></ol>
+<h2 id="bab-2-2-3-studi-kasus-kedua-layar-kutipan-dan-suasana">2.3 Studi kasus kedua: layar kutipan dan suasana</h2>
+<p>Ide lain yang lebih sederhana: layar panggung menampilkan kutipan pilihan dari komentar penonton.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Event</th><th style="text-align:left">Reaksi</th></tr></thead><tbody><tr><td style="text-align:left"><code>comment</code></td><td style="text-align:left">Komentar yang berisi kutipan dalam tanda petik masuk antrean. Tag seperti <code>#hujan</code>, <code>#senja</code>, <code>#malam</code>, <code>#kopi</code>, <code>#salju</code> mengganti suasana latar sesuai cooldown. Kutipan perlu persetujuan host.</td></tr><tr><td style="text-align:left"><code>gift</code></td><td style="text-align:left">Gift 1–5 koin memakai kutipan terakhir pengirim yang sudah disetujui.</td></tr><tr><td style="text-align:left"><code>join</code></td><td style="text-align:left">Sapaan selamat datang singkat dengan antrean dan jeda.</td></tr><tr><td style="text-align:left"><code>like</code>, <code>follow</code>, <code>share</code></td><td style="text-align:left">Diterima, tetapi tidak mengubah panggung utama.</td></tr><tr><td style="text-align:left"><code>room</code></td><td style="text-align:left">Ditampilkan sebagai jumlah penonton.</td></tr><tr><td style="text-align:left"><code>status</code></td><td style="text-align:left">Informasi koneksi TikTok, terpisah dari socket.</td></tr></tbody></table></div>
+<p>Contoh ini menunjukkan bahwa tidak semua event harus bereaksi besar. Kadang event tertentu cukup "didengar" dan dicatat, sementara panggung utama tetap fokus pada satu pengalaman.</p>
+<h2 id="bab-2-2-4-formula-scene-brief">2.4 Formula Scene Brief</h2>
+<p>Ide bebas seperti "bikin live-nya seru" belum memberi tahu AI apa yang harus dibuat. Isi template ringkas ini dulu di catatan HP. Jika satu event tidak dipakai, tulis "abaikan".</p>
+<pre class="prompt"><code class="language-text">SCENE BRIEF
+Nama panggung:
+Pengalaman penonton (satu kalimat):
+Mekanik utama + alasan ingin mengulang:
+Visual Direction:
+- Dunia/metafora, objek utama, posisi/ukuran:
+- Warna (3–4), tipografi, animasi (durasi):
+- Elemen yang tidak boleh dibuat:
+Event | kondisi | perubahan state | feedback/durasi
+comment |
+gift |
+like |
+follow |
+share |
+join |
+room |
+status |
+State awal, transisi dan reset:
+Saat sepi:
+Saat ramai: batas user, item, antrean, aturan saat penuh:
+Saat putus/pulih:
+Prioritas jika dua reaksi bertabrakan:
+Moderasi: teks/nama yang boleh tampil dan cara persetujuan:
+Acceptance Test: input | hasil yang harus terlihat
+- Event utama:
+- Event tidak valid dan duplikat:
+- Sepi/ramai:
+- Putus/pulih:
+- Tampilan 360×640 dan 412×915:</code></pre>
+<p>Mulai sederhana. Contoh: panggung jendela hujan, kutipan di tengah, tiga warna redup, komentar #hujan mengubah latar dalam 800 ms, kutipan disetujui host sebelum tampil. Isi event lain dan batasnya dengan contoh lengkap Bab 3.7. Jadikan brief sebagai input TUGAS SAYA di Bab 3.</p>
+<p><strong>Panggung sedang melakukan apa?</strong> Itulah state. Misalnya pintu klub orisinal: IDLE (menunggu) → QUESTION (bertanya) → WAITING_ANSWER (satu peserta aktif) → JUDGING (menilai) → RESULT (hasil) → IDLE. Komentar yang masuk saat RESULT tidak boleh mengganti peserta aktif. Gift bisa punya antrean sendiri, tetapi aturan prioritas perlu ditetapkan dulu. Diagram alur sederhana seperti ini mencegah AI mengarang perilaku.</p>
+<p><strong>Dua brief, satu mekanik:</strong> kuis dapat terlihat seperti studio TV retro dengan papan soal dan lampu, atau arena kristal dengan jawaban seperti empat pintu. Pilih satu metafora, satu fokus, contoh warna dan letak. Ini lebih terarah daripada sekadar "modern".</p>
+<h2 id="bab-2-2-5-aturan-ide-yang-berhasil-di-live">2.5 Aturan ide yang berhasil di live</h2>
+<p><strong>1. Reaksi harus terlihat dalam satu detik.</strong> Penonton tidak menunggu animasi pembuka. Event masuk, perubahan langsung tampak.</p>
+<p><strong>2. Satu event, satu arti yang jelas.</strong> Kalau gift memicu ledakan, perubahan warna, bunyi, dan papan skor sekaligus, penonton tidak tahu apa yang sedang dirayakan. Pilih satu momen utama.</p>
+<p><strong>3. Harus tetap bisa dinikmati tanpa suara.</strong> Banyak penonton menonton sambil mematikan suara. Efek visual tidak boleh bergantung pada audio.</p>
+<p><strong>4. Jangan bergantung pada penonton membaca instruksi panjang.</strong> Kalau butuh komentar dengan format tertentu, tulis contohnya di layar, bukan paragraf aturan.</p>
+<p><strong>5. Siapkan keadaan sepi.</strong> Live tidak selalu ramai. Panggung harus punya tampilan yang enak dilihat saat tidak ada event, bukan layar kosong yang membingungkan.</p>
+<p><strong>6. Pikirkan apa yang terjadi saat event banjir.</strong> Live besar bisa mengirim puluhan komentar per detik. Tentukan mana yang diabaikan, mana yang diantrekan, dan mana yang langsung diproses.</p>
+<p><strong>7. Mulai dari satu mekanik.</strong> Salty Spitoon tidak dimulai dengan lima permainan. Mulai dari satu interaksi yang jalan, uji, baru tambah.</p>
+<h2 id="bab-2-2-6-latihan-lima-menit">2.6 Latihan lima menit</h2>
+<p>Tulis tiga ide pendek di catatan HP: nama panggung, objek utama, satu tindakan penonton, satu akibat yang terlihat, dan alasan mengulang interaksi.</p>
+<p>Pilih satu yang paling sederhana, lalu isi template 2.4. Coba jelaskan keadaan awal, sepi dan ramai kepada teman tanpa istilah teknis. Jika masih sulit, sederhanakan mekanik. Bab 6 sudah berisi brief lengkap untuk jalur cepat; Bab 3.3 membantu review brief buatan sendiri.</p>
+</div>
+</section>
+<section class="chapter" id="bab-3">
+<header class="chapter-head">
+<p class="eyebrow">Bab 3</p>
+<h1>Prompt Utama (Siap Copy-Paste)</h1>
+</header>
+<div class="chapter-body">
+<h2 id="bab-3-3-1-tiga-bagian-satu-metode">3.1 Tiga bagian, satu metode</h2>
+<p>Chatbot tidak tahu tentang LinkTok atau selera visualmu. Prompt "buat game live yang keren" menyerahkan hampir semua keputusan kepadanya. Hasilnya mungkin berjalan, tetapi terasa seperti dashboard generik.</p>
+<p>Gunakan tiga bagian berikut:</p>
+<ol><li><strong>System Contract</strong> — aturan tetap: koneksi, data, keamanan, susunan kode.</li><li><strong>Scene Brief</strong> — rancangan panggungmu: visual, interaksi, keadaan, batas.</li><li><strong>Acceptance Test</strong> — input dan hasil yang harus dibuktikan di HP.</li></ol>
+<p>Jalur cepat: salin blok 3.2, lalu salah satu brief lengkap di 3.7 atau Bab 6. Jalur merancang sendiri: isi Bab 2.4, minta review (3.3), baru minta kode. Acceptance Test adalah bagian dari brief, bukan janji chatbot bahwa kode sudah berjalan.</p>
+<h2 id="bab-3-3-2-system-contract-salin-seluruh-blok">3.2 System Contract — salin seluruh blok</h2>
+<p>Kontrak LinkTok di sini bersumber dari naskah dan contoh JSON di Lampiran B, bukan pemeriksaan APK baru. Aturan toleransi dan angka anggaran adalah pilihan rancangan halaman, bukan klaim tentang batas LinkTok.</p>
+<pre class="prompt"><code class="language-text">SYSTEM CONTRACT — SCENE LINKTOK
+KERJA DAN OUTPUT
+Mode: IMPLEMENT (ubah ke REVIEW bila brief belum matang).
+Dalam REVIEW, jangan tulis kode. Daftar maksimal 5 keputusan
+mekanik/visual yang belum jelas atau bertentangan, beri usulan
+konkret, tunggu persetujuan.
+Dalam IMPLEMENT, bila mekanik wajib bertentangan atau belum
+ditentukan, ajukan pertanyaan spesifik. Untuk detail kecil,
+pakai pilihan sederhana yang sesuai brief dan catat asumsi.
+Jika jelas, langsung berikan satu blok HTML lengkap, kemudian
+3-5 langkah pasang/uji dan catatan asumsi. Jangan basa-basi.
+Jangan tambah fitur yang tidak diminta.
+
+KONTEKS LINKTOK
+- TikTok → LinkTok → WebSocket lokal → scene di Chrome HP sama.
+- URL scene: http://127.0.0.1:&lt;port&gt;/scene/
+- WebSocket: ws://127.0.0.1:&lt;port&gt;/live, port 8080–8089.
+- Utamakan port location.port jika halaman berasal dari alamat
+  loopback yang benar; lalu port terakhir berhasil (jika ada),
+  lalu 8080–8089, tanpa duplikasi. Simpan port hanya setelah
+  berhasil; localStorage gagal tidak boleh mematikan halaman.
+- Satu socket/percobaan dan satu timer reconnect aktif.
+  Percobaan tidak boleh menggantung: timeout 2 detik per port.
+  Setelah satu siklus gagal atau socket putus, mulai ulang
+  setelah 2,5 detik; tutup socket lama, abaikan callback lama.
+  Event open bukan bukti koneksi TikTok. Jika port berubah,
+  cek kartu Server event; buka ulang scene dari LinkTok bila perlu.
+- Status transport (socket) dan status TikTok (event status)
+  terpisah. Saat socket putus, status TikTok menjadi tidak diketahui.
+- Tidak mengasumsikan pesan historis atau replay setelah reconnect.
+- Semua path aset relatif dari index.html; bukan file://.
+
+KONTRAK EVENT DARI NASKAH (satu objek JSON per pesan)
+{"type":"comment","username":"@ani","message":"halo","ts":1797337187288}
+{"type":"gift","username":"@budi","giftName":"Rose","count":2,"coins":6,"ts":1797337187288}
+{"type":"like","username":"@ani","count":5,"ts":1797337187288}
+{"type":"follow","username":"@budi","ts":1797337187288}
+{"type":"share","username":"@ani","ts":1797337187288}
+{"type":"join","username":"@dewi","ts":1797337187288}
+{"type":"room","count":120,"ts":1797337187288}
+{"type":"status","state":"connected","message":"contoh"}
+Field | tipe | arti/validasi aplikasi
+type | string | delapan tipe di atas
+username | string | identitas tampilan, biasanya diawali @
+message | string | teks bebas comment; pada status opsional
+giftName | string | nama gift
+count | bilangan bulat | gift/like &gt; 0; room &gt;= 0
+coins | bilangan bulat | total koin pengiriman gift, BUKAN per item
+ts | angka (opsional) | milidetik, bukan ID unik
+state | string | status TikTok; nilai "connected" ada di contoh
+Like biasanya 1–5 per gelombang; jangan kalikan coins dengan count.
+Angka, identitas dan contoh di atas tidak menetapkan batas resmi APK.
+
+VALIDASI DEFENSIF HALAMAN (bukan kontrak APK baru)
+- try/catch JSON.parse di batas transport; abaikan null, array,
+  JSON rusak, type tak dikenal, field wajib yang salah tipe.
+- Abaikan angka negatif, pecahan atau bukan safe integer; count
+  nol hanya sah untuk room. Gift coins=0 tidak memicu hadiah/skor.
+  Tidak melakukan koersi string ke angka.
+- Trim username; kosong → abaikan untuk mekanik per pengguna;
+  username bukan ID akun yang terverifikasi. Potong label yang
+  tampil hingga 24 karakter, jangan gunakan label terpotong
+  sebagai kunci identitas. Tolak kunci lebih dari 128 karakter.
+- Comment kosong setelah trim diabaikan. Batasi teks tampilan
+  maksimum 120 karakter (brief boleh lebih ketat); tolak input
+  lebih dari 1000 karakter sebelum pemrosesan.
+- ts hilang/tidak valid tidak memblokir event. Gunakan jam lokal
+  monotonic untuk cooldown/deadline; proses menurut urutan tiba.
+  Jangan mengurutkan berdasarkan ts. Tidak ada ID event unik:
+  jangan deduplikasi semua payload identik; terapkan aturan
+  per user/putaran sesuai brief. Jangan klaim exactly-once.
+- Untuk status, tampilkan connected atau label netral/status
+  tidak dikenal secara aman; jangan menebak enum LinkTok.
+  Jangan menampilkan message status mentah di panggung.
+- room = angka terbaru, bukan dijumlahkan.
+- Jangan tampilkan teks bebas penonton otomatis tanpa kebijakan
+  moderasi brief. textContent mencegah injeksi, bukan kata kasar.
+
+BENTUK KODE
+- Satu index.html (di bawah 5 MB, target &lt;= 250 KB tanpa aset).
+  HTML/CSS/JS biasa, tanpa build, backend, API key, CDN, font
+  online, fetch/XHR atau koneksi eksternal.
+- Semua aset lokal/buatan sendiri. Gunakan textContent dan
+  createElement; jangan gunakan innerHTML atau eval.
+- Tepat satu CONFIG di awal script berisi semua angka/warna/
+  durasi yang perlu diedit; state terpisah untuk data runtime.
+- validateEvent(raw) → objek valid atau null.
+- handleEvent(raw) → validasi lalu switch 8 tipe, default abaikan.
+  WebSocket dan simulator memanggil fungsi yang sama.
+- render() menggambar state tanpa membuat timer atau socket.
+  Gabungkan render lewat satu requestAnimationFrame terjadwal
+  bila state berubah; bila animasi kontinu, pakai satu loop saja.
+- Pisahkan connect(), tick(now), dan resetScene(). Reset data/
+  timer scene tanpa menggandakan koneksi atau handler.
+- Simulasi lokal opt-in (?debug=1), tombol fixture, burst dan reset.
+  Saat simulator aktif, jangan campur event nyata: tutup socket
+  dan hentikan reconnect. Keluar simulasi: reset lalu sambung lagi.
+  Panel debug/moderasi boleh scroll saat dibuka; scene tidak.
+  Label SIMULASI jelas; debug tersembunyi saat live.
+- Debug: status transport/TikTok, port, 10 event terakhir,
+  jumlah antrean/objek/rekaman, error terakhir; teks aman.
+  Tambahkan penghitung event diterima, ditolak dan dibuang.
+- Jangan simpan data penonton permanen. Memori terbatas.
+
+PERILAKU UMUM DAN ANTI-SLOP (default)
+- Reaksi/konfirmasi event sah yang diterima untuk mekanik utama
+  terlihat &lt;= 1 detik saat tab aktif pada beban normal.
+  Event yang diabaikan tidak perlu efek; untuk antrean,
+  tampilkan konfirmasi/indikator jumlah item tanpa teks bebas.
+- Batasi mekanik komentar maksimal 30 event/detik (jendela 1 detik;
+  selebihnya dibuang, tercatat); brief boleh lebih ketat.
+  Jangan batasi atau buang skor like/gift hanya demi animasi;
+  gabungkan efek/render. Batasi penyimpanan per brief.
+- Batas default: 40 partikel, 1 efek besar aktif, 3 efek antre,
+  200 entri pengguna. Saat penuh ikuti brief; jika tidak ditentukan,
+  buang efek tertua yang menunggu, tolak identitas baru.
+  Hapus DOM/timer kedaluwarsa; tidak ada antrean tak terbatas.
+- Scene tetap terbaca tanpa audio pada 360×640 dan 412×915.
+  Kanvas portrait tanpa scroll horizontal/vertikal pada scene.
+  Reduced motion: hilangkan getaran/partikel, pertahankan feedback.
+- Satu fokus visual; jangan default ke dashboard SaaS, navbar,
+  kartu bertumpuk, badge dekoratif, gradient neon, emoji dekoratif.
+  Brief boleh memilih gaya tersebut secara sengaja.
+- Tidak ada aktivitas penonton palsu saat live sepi.
+  Jangan meniru aset atau karakter milik pihak lain.
+
+KRITERIA SELESAI
+Cek statis: 8 tipe diperiksa; field cocok; file lengkap;
+satu jalur event; nilai/state/antrean terbatas; aturan konflik
+jelas; tidak ada jaringan eksternal; teks tidak dirender sebagai HTML.
+Periksa setiap Acceptance Test di brief terhadap implementasi.
+Laporkan "belum diuji runtime" kecuali benar-benar menjalankannya;
+bedakan pemeriksaan kode dengan hasil pengujian nyata.
+Lampirkan langkah uji di HP; jangan mengarang hasil lolos.
+
+TUGAS SAYA / SCENE BRIEF
+[tempel brief lengkap dari Bab 2.4, 3.7 atau Bab 6 di sini]</code></pre>
+<h2 id="bab-3-3-3-pakai-di-chatbot-gratis">3.3 Pakai di chatbot gratis</h2>
+<ol><li>Buka chat baru. Tempel System Contract dan Scene Brief dalam pesan yang sama.</li><li>Jika masih merancang sendiri, ubah mode menjadi REVIEW. Baca usul AI. Jawab keputusan penting, perbarui brief, lalu minta IMPLEMENT sesuai brief final.</li><li>Jika blueprint sudah lengkap, langsung IMPLEMENT. Jangan biarkan AI mengubah aturan hanya agar kode lebih pendek.</li><li>Simpan blok kode sebagai <code>index.html</code> — bisa ditempel langsung lewat <strong>Editor scene → Buat file baru</strong> di <code>LinkTok</code>, atau disimpan di editor HP lalu dipilih lewat <strong>Pilih HTML</strong>. Nama file dari chatbot (mis. <code>gemini-code-….html</code>) juga boleh: <code>LinkTok</code> tetap menganggapnya halaman utama dan menampilkan nama aslinya. Bila jawaban terpotong, jangan jalankan file separuh; minta kelanjutan tepat dari baris terakhir atau pecah HTML/CSS dan script menjadi beberapa balasan/file (mis. <code>css/style.css</code>, <code>app.js</code>) yang bisa disatukan lewat <strong>Editor scene</strong>.</li><li>Simpan brief dan versi file — di catatan HP atau sebagai salinan file di folder scene lewat <strong>Editor scene</strong>. Setelah lolos uji, buat cadangan.</li></ol>
+<p>Prompt review tambahan:</p>
+<pre class="prompt"><code class="language-text">Review brief saja. Buat tabel: keputusan belum jelas | dampak |
+usulan angka/aturan. Fokus pada konflik event, state, idle,
+batas beban, moderasi dan posisi visual. Jangan tulis kode.</code></pre>
+<h2 id="bab-3-3-4-anti-slop-ubah-kata-sifat-menjadi-keputusan">3.4 Anti-slop: ubah kata sifat menjadi keputusan</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Hindari jika berdiri sendiri</th><th style="text-align:left">Tulis sebagai keputusan</th></tr></thead><tbody><tr><td style="text-align:left">Modern dan elegan</td><td style="text-align:left">Latar hitam, teks krem serif, satu objek besar, tanpa kartu</td></tr><tr><td style="text-align:left">Animasi keren</td><td style="text-align:left">Objek naik 24 px dalam 400 ms, bertahan 2 detik lalu hilang</td></tr><tr><td style="text-align:left">Game profesional</td><td style="text-align:left">Target, indikator nyawa, feedback serangan, state menang/kalah</td></tr><tr><td style="text-align:left">Ringan</td><td style="text-align:left">Maksimal 40 partikel; hapus efek setelah 1 detik</td></tr><tr><td style="text-align:left">Responsif</td><td style="text-align:left">Tidak terpotong pada 360×640 dan 412×915</td></tr><tr><td style="text-align:left">Interaktif</td><td style="text-align:left">Komentar valid menambah 1 poin dan indikator berubah</td></tr><tr><td style="text-align:left">Tidak membosankan</td><td style="text-align:left">Saat idle, objek berayun perlahan tiap 8 detik</td></tr><tr><td style="text-align:left">Unik</td><td style="text-align:left">Panggung seperti jendela kafe, bukan dashboard angka</td></tr></tbody></table></div>
+<p>Kata sifat boleh menjadi arah kreatif, tetapi keputusan penting harus mempunyai contoh, kondisi, posisi, durasi atau ukuran. Jangan mengukur semua hal secara paksa: nuansa hangat bisa menjadi tema, asalkan palet dan komposisinya jelas.</p>
+<h2 id="bab-3-3-5-dari-prototipe-ke-live-ready">3.5 Dari prototipe ke live-ready</h2>
+<ul><li><strong>Functional Prototype:</strong> event benar, skor benar, state benar. Uji dulu tanpa efek berat.</li><li><strong>Designed Scene:</strong> pilih metafora panggung, palet, tipografi, feedback visual. Misalnya kuis terasa seperti studio TV, bukan formulir ujian.</li><li><strong>Live-Ready:</strong> jalankan uji sepi, banjir, reconnect, layar asli dan moderasi. Jangan mengaku live-ready sebelum lulus.</li></ul>
+<p>Untuk polish, kirim:</p>
+<pre class="prompt"><code class="language-text">Ubah hanya CSS dan render visual sesuai Visual Direction di brief.
+Pertahankan handleEvent, nilai CONFIG mekanik, state, prioritas,
+moderasi dan koneksi. Kembalikan HTML utuh. Sebutkan tes yang
+harus diulang; jangan mengklaim telah menjalankannya.</code></pre>
+<h2 id="bab-3-3-6-prompt-tambahan-dan-revisi-aman">3.6 Prompt tambahan dan revisi aman</h2>
+<p><strong>Debug / simulasi:</strong> "Buka panel ?debug=1 sesuai System Contract. Tambahkan fixture T01–T10 dari brief, plus burst dan reset. Gunakan handleEvent yang sama, jangan duplikasi logika."</p>
+<p><strong>Perubahan kecil:</strong> "Ubah hanya [bagian]. Perilaku yang harus tetap: [ID tes]. Kembalikan file lengkap. Catat perubahan dan uji ulang."</p>
+<p><strong>Konteks keliru:</strong> "Ini halaman milik saya, membaca JSON dari WebSocket loopback LinkTok. Tidak ada login, scraping, API TikTok atau akses internet dari halaman. Gunakan kontrak yang saya tempel." Jika chatbot tetap tidak bisa membantu, pilih chatbot lain; jangan memaksanya mengakali aturan.</p>
+<h2 id="bab-3-3-7-contoh-scene-brief-lengkap-layar-kutipan-dan-suasana">3.7 Contoh Scene Brief lengkap — Layar Kutipan &amp; Suasana</h2>
+<p>Tempel blok berikut setelah System Contract. Angka di sini adalah rancangan scene contoh, bukan limit LinkTok.</p>
+<pre class="prompt"><code class="language-text">SCENE BRIEF: RUANG HUJAN
+Identitas: jendela kafe malam; penonton menulis kutipan
+dan memilih cuaca, lalu menunggu kata mereka tampil.
+Visual: satu adegan portrait. Kutipan di tengah-atas (y 40%),
+lebar 80%, serif 24–32 px, nama sans 14 px; status/room kecil
+di y 16%. Sapaan di y 62%. Dasar #101820, teks #F5EBDD,
+aksen #C49A6C. Tanpa kartu/neon. Hujan/salju max 40 partikel;
+senja jingga, malam biru, kopi uap, salju putih. Crossfade 800 ms.
+Mekanik: komentar bertanda petik mengisi antrean; tag mengubah
+suasana; contoh instruksi di layar: "kutipan" atau #hujan.
+Moderasi: seluruh teks bebas harus disetujui host sebelum
+tampil, termasuk nama yang ditampilkan. Panel host (opt-in
+?moderate=1, bukan simulator) punya setujui/tolak; simpan
+maks 20 kandidat, buang tertua saat penuh. Tidak ada auto-approve.
+Pada screen share, panel bisa terlihat saat dibuka; moderasi
+sebelum live atau pada jeda. Nama tak disetujui tampil "Penonton".
+Event | kondisi | reaksi
+comment | teks dalam petik pertama, 1–120 karakter | kandidat
+moderasi; cache komentar terakhir yang disetujui per user.
+comment | tag pertama #hujan/#senja/#malam/#kopi/#salju,
+tanpa peduli kapital, cooldown global 3 detik | ubah latar;
+bila komentar juga berisi kutipan, kedua aksi boleh berlaku.
+gift | coins 1–5 | tampilkan komentar terakhir yang sudah
+disetujui dari pengirim selama 7 detik, atau "Terima kasih!"
+jika tidak ada; coins lain abaikan.
+like | semua | abaikan.
+follow | semua | abaikan.
+share | semua | abaikan.
+join | user valid, cooldown 180 detik per user | sapaan
+3 detik tanpa nama belum disetujui, antre maks 2.
+room | valid | ganti jumlah penonton.
+status | valid | info status TikTok; bukan status socket.
+State: BASE (kutipan bawaan atau penonton), GIFT (override).
+Mulai BASE dengan kutipan asli bawaan "Pelan-pelan juga maju."
+Setiap 60 detik di BASE, ambil satu kutipan acak dari antrean
+yang sudah disetujui (hapus setelah dipilih); jika kosong pakai
+bawaan. Gift menyela BASE; simpan sisa waktu, kembalikan BASE
+setelah antre gift habis. Gift lain antre maks 3; buang tertua
+yang menunggu. Sapaan/latar independen, tidak menimpa kutipan.
+Sepi: bawaan dan suasana tetap hidup; tidak ada user palsu.
+Ramai: max 30 komentar/detik; antre kutipan 30 buang tertua;
+moderasi 20; cache komentar/user dan cooldown max 200 user
+masing-masing (eviksi tertua); tidak ada antre tak terbatas.
+Saat socket putus: label offline, pergantian kutipan lokal
+tetap berjalan; saat pulih lanjut tanpa mengarang event.
+Acceptance Test (reset sebelum tiap tes kecuali disebut):
+T01 #hujan → latar hujan; #salju dalam 3 detik → tidak berubah.
+T02 "halo" → hanya kandidat; setujui → antre 1, setelah
+60 detik tampil halo; tolak → tidak pernah tampil.
+T03 comment kosong → tidak berubah; HTML literal pada kutipan
+hanya kandidat, jika disetujui tampil teks, bukan elemen.
+T04 gift 3 koin user dengan riwayat disetujui → tampil 7 detik
+lalu kembali; gift 6 atau 0 → tidak mengubah kutipan.
+T05 gift 3 tanpa riwayat → Terima kasih!; burst gift 10 → antre &lt;=3.
+T06 join user sama dua kali dalam 180 detik → satu sapaan.
+T07 100 comment/detik × 10 detik → antre &lt;=30, kandidat &lt;=20,
+tidak crash, counter drop bertambah.
+T08 room 0 lalu 120 → tampil 0 lalu 120; status tidak mengubah WS.
+T09 putus/mulai LinkTok → status WS pulih tanpa socket ganda.
+T10 idle 60 detik → bawaan tetap tampil; dua viewport muat.</code></pre>
+<p>Moderasi sengaja dibuat ketat agar teks bebas tidak langsung muncul di siaran. Jika kamu tidak punya waktu menyetujui komentar, cukup gunakan tag suasana dan kutipan bawaan. Jangan menggantinya dengan filter kata yang dianggap sempurna.</p>
+<p>Bab berikutnya membuktikan kode yang dihasilkan, bukan meminta chatbot memberi tanda centang kosong.</p>
+</div>
+</section>
+<section class="chapter" id="bab-4">
+<header class="chapter-head">
+<p class="eyebrow">Bab 4</p>
+<h1>Rakit, Jalankan, dan Uji Simulasi di HP</h1>
+</header>
+<div class="chapter-body">
+<h2 id="bab-4-4-1-menyimpan-kode-hasil-ai">4.1 Menyimpan kode hasil AI</h2>
+<p>Kamu akan mendapat satu blok kode HTML. Paling praktis, kerjakan langsung di <strong>Editor scene</strong> milik <code>LinkTok</code>:</p>
+<ol><li>Di layar utama <code>LinkTok</code>, cari kartu <strong>Halaman scene</strong>, lalu tekan <strong>Editor scene</strong>.</li><li>Tekan <strong>Buat file baru</strong>, isi <code>index.html</code> (atau nama asli file dari chatbot, mis. <code>gemini-code-….html</code>), lalu tempel seluruh kode dan tekan <strong>Simpan</strong>.</li><li>Untuk file pendamping, buat file baru dengan path bersubfolder (mis. <code>css/style.css</code>, <code>app.js</code>) atau pakai menu <strong>Impor file dari HP</strong>. Semua file muncul sebagai tab di editor.</li><li>Buat cadangan dengan mengganti nama file (mis. <code>index.v1.html</code>) sebelum bereksperimen lagi.</li></ol>
+<p>Alternatifnya, simpan dulu di aplikasi editor HP seperti Acode atau Spck, lalu pindahkan ke <code>LinkTok</code>:</p>
+<ol><li>Di layar utama <code>LinkTok</code>, cari kartu <strong>Halaman scene</strong>.</li><li>Tekan <strong>Pilih HTML</strong>, lalu pilih file hasil chatbot (tidak harus bernama <code>index.html</code>; maks 5 MB). File disalin ke penyimpanan aplikasi dan nama aslinya tetap tampil.</li><li>Kalau halaman memakai CSS, JS, gambar, atau suara pendamping, tekan <strong>Tambah aset</strong> (bisa beberapa file sekaligus) atau <strong>Impor folder</strong> (subfolder ikut terbawa; <code>index.html</code> di akar folder diabaikan).</li><li>Setelah service berjalan, tekan <strong>Buka halaman scene</strong>. Chrome akan membuka:</li></ol>
+<pre class="prompt"><code class="language-text">http://127.0.0.1:8080/scene/</code></pre>
+<p>Port mengikuti yang tertulis di kartu <strong>Server event</strong>. Di kartu Halaman scene, nama file dan jumlah aset yang tersimpan akan tampil; <strong>Hapus file scene</strong> dan <strong>Hapus semua aset</strong> tersedia kalau ingin mengulang dari bersih. Aset pendamping dirujuk dengan path relatif dari <code>index.html</code>, misalnya <code>&lt;script src="app.js"&gt;</code> atau <code>&lt;img src="assets/sprite.png"&gt;</code>.</p>
+<p>Di <strong>Editor scene</strong>, menu ⋮ menyediakan <strong>Jadikan halaman utama</strong> untuk file <code>.html</code>/<code>.htm</code> lain (isinya menggantikan halaman utama sekarang dan file itu menjadi <code>index.html</code>), <strong>Ganti nama file</strong>, <strong>Hapus file</strong>, dan <strong>Buka halaman scene</strong>. File utama (<code>index.html</code> fisik) tidak bisa dihapus; mengganti namanya hanya mengubah nama tampilan. Suntingan disimpan otomatis saat pindah tab atau keluar editor, dan tombol <strong>Simpan</strong> menyimpannya kapan pun.</p>
+<h2 id="bab-4-4-2-urutan-menjalankan">4.2 Urutan menjalankan</h2>
+<p>Gunakan urutan ini setiap kali mulai menguji:</p>
+<ol><li><strong>Simpan kode</strong> hasil AI — tempel di <strong>Editor scene → Buat file baru</strong>, atau simpan di editor HP lalu pilih lewat <strong>Pilih HTML</strong>.</li><li><strong>Tambahkan aset pendamping</strong> lewat <strong>Editor scene</strong> (buat/impor), <strong>Tambah aset</strong>, atau <strong>Impor folder</strong> bila ada.</li><li><strong>Nyalakan Mode simulasi</strong>, pilih mode <strong>WebSocket</strong> atau <strong>Keduanya</strong>, lalu tekan <strong>Mulai</strong>.</li><li><strong>Catat alamat WebSocket</strong> di kartu Server event. Contoh: <code>ws://127.0.0.1:8080/live</code>.</li><li><strong>Buka halaman scene</strong> lewat tombol <strong>Buka halaman scene</strong> di <code>LinkTok</code> (atau <strong>Editor scene → ⋮ → Buka halaman scene</strong>). Chrome membuka <code>http://127.0.0.1:8080/scene/</code>. Jangan membuka file HTML langsung lewat <code>file://</code>, karena Chrome Android sering mengalihkannya ke <code>content://media/...</code> dan <code>localStorage</code> gagal berjalan.</li><li><strong>Periksa indikator sambungan</strong> di halaman. Pastikan indikator socket dan TikTok terpisah.</li><li><strong>Buka halaman tes <code>LinkTok</code></strong> di tab lain (<code>http://127.0.0.1:8080/</code>) untuk memancing event.</li></ol>
+<p>Kalau langkah 6 belum tersambung, jangan lanjut ke pengujian event. Perbaiki sambungan dulu. Kesalahan paling sering adalah lupa menekan <strong>Mulai</strong> di <code>LinkTok</code>, atau salah mode (mode <strong>Overlay</strong> memang tidak membuka server).</p>
+<h2 id="bab-4-4-3-uji-integrasi-lewat-halaman-tes">4.3 Uji integrasi lewat halaman tes</h2>
+<p>Halaman tes LinkTok memancing event sungguhan pada jalur WebSocket, meskipun datanya simulasi. Pastikan simulator lokal di scene tidak aktif. Pancing satu event, kembali ke tab scene dan amati perubahan. Android bisa menunda tab latar; untuk mengukur durasi atau banjir event gunakan simulator lokal pada tab aktif.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Tombol</th><th style="text-align:left">Yang diperiksa</th></tr></thead><tbody><tr><td style="text-align:left">comment</td><td style="text-align:left">Aturan kata kunci, moderasi, satu jawaban atau cooldown</td></tr><tr><td style="text-align:left">gift</td><td style="text-align:left">coins total, bukan coins × count; efek sesuai brief</td></tr><tr><td style="text-align:left">like</td><td style="text-align:left">count ditambahkan bila digunakan; tidak bereaksi bila diabaikan</td></tr><tr><td style="text-align:left">follow, share, join</td><td style="text-align:left">Reaksi atau abaikan sesuai brief; tidak menumpuk</td></tr><tr><td style="text-align:left">room</td><td style="text-align:left">Angka terakhir, termasuk 0, bukan total kumulatif</td></tr><tr><td style="text-align:left">status</td><td style="text-align:left">Pisahkan status TikTok dari status WebSocket; uji melalui perubahan koneksi atau fixture</td></tr></tbody></table></div>
+<p>Gunakan pesan <code>#hujan</code>, <code>"hidup itu seperti kopi"</code>, <code>&lt;b&gt;tes&lt;/b&gt;</code>, spasi dan teks panjang. Jika brief tidak memakai teks tersebut, tidak ada efek adalah hasil yang benar. Jika teks disetujui untuk tampil, tanda HTML harus terlihat sebagai teks biasa.</p>
+<h2 id="bab-4-4-4-uji-lokal-dari-hp-tanpa-komputer">4.4 Uji lokal dari HP — tanpa komputer</h2>
+<p>Buka scene dengan menambahkan <code>?debug=1</code> setelah <code>/scene/</code>. Panel debug tidak otomatis masuk simulasi; tekan <strong>Mulai simulasi</strong>. Panggung harus berlabel SIMULASI dan memutus WebSocket agar event asli tidak bercampur. Tombol fixture mengirim data dari Lampiran H ke <code>handleEvent()</code> yang juga dipakai WebSocket; input JSON rusak harus melewati parser yang sama. Reset sebelum setiap tes kecuali petunjuk tes menyebut rangkaian.</p>
+<p>Jika panel belum lengkap, minta chatbot:</p>
+<pre class="prompt"><code class="language-text">Lengkapi simulator lokal ?debug=1 sesuai System Contract.
+Tambahkan tombol fixture delapan tipe, masukan JSON manual,
+reset, dan burst 100 comment/detik selama 10 detik (1000
+total, jadwal 10 event/100 ms menggunakan timer, tanpa
+memperpanjang burst jika tab tertunda). Lewatkan input JSON
+melalui parser transport yang sama, bukan eval.
+Tampilkan counter diterima/ditolak/dibuang, jumlah state,
+antrean dan objek aktif. Tambahkan tombol Stop burst.
+Simulator tidak boleh mengirim event ke LinkTok; saat keluar
+batalkan timer burst, reset dan aktifkan reconnect.</code></pre>
+<p>Alamat 127.0.0.1 berlaku untuk perangkat yang menjalankan browser. Komputer lain tidak bisa mengakses loopback HP lewat alamat tersebut. Kamu tidak butuh Node.js, Termux, atau laptop.</p>
+<h3 id="bab-4-acceptance-test-catat-hasil-bukan-tebakan">Acceptance Test — catat hasil, bukan tebakan</h3>
+<p>Jalankan T01–T10 dalam brief, tambah uji umum berikut. Tandai Lulus/Gagal/Belum diuji dan catat gejala serta versi HTML. Gunakan stopwatch HP untuk perkiraan durasi; angka bukan jaminan performa semua HP.</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">ID</th><th style="text-align:left">Input / langkah</th><th style="text-align:left">Hasil yang diharapkan</th></tr></thead><tbody><tr><td style="text-align:left">U01</td><td style="text-align:left">Event utama sah pada tab aktif</td><td style="text-align:left">Feedback terlihat dalam ≤1 detik (kecuali antrean terjadwal; konfirmasi masuk antrean cukup)</td></tr><tr><td style="text-align:left">U02</td><td style="text-align:left">JSON rusak, null, tipe tidak dikenal, salah tipe field</td><td style="text-align:left">Tidak error dan tidak mengubah state mekanik</td></tr><tr><td style="text-align:left">U03</td><td style="text-align:left">Gift coins 0, count negatif, room 0</td><td style="text-align:left">Gift tidak memberi skor/efek, count negatif ditolak, room 0 valid</td></tr><tr><td style="text-align:left">U04</td><td style="text-align:left">Komentar kosong, HTML, sangat panjang</td><td style="text-align:left">Tidak ada injeksi; teks dipotong/ditolak sesuai brief, moderasi berlaku</td></tr><tr><td style="text-align:left">U05</td><td style="text-align:left">User sama 2 kali, ts hilang/acak</td><td style="text-align:left">Cooldown atau aturan putaran berlaku; tidak menebak deduplikasi</td></tr><tr><td style="text-align:left">U06</td><td style="text-align:left">Burst 100 komentar/detik 10 detik</td><td style="text-align:left">Batas antrean/user/objek ditaati, drop tercatat; tab masih berfungsi</td></tr><tr><td style="text-align:left">U07</td><td style="text-align:left">Diam ≥60 detik</td><td style="text-align:left">Idle sesuai brief, tidak ada penonton palsu</td></tr><tr><td style="text-align:left">U08</td><td style="text-align:left">Dua ukuran portrait dan reduced motion</td><td style="text-align:left">Scene terbaca, tidak terpotong, feedback tetap ada</td></tr><tr><td style="text-align:left">U09</td><td style="text-align:left">Reconnect nyata (4.5)</td><td style="text-align:left">Satu socket, indikator berbeda, tidak ada reset tak diminta</td></tr><tr><td style="text-align:left">U10</td><td style="text-align:left">Keluar simulator dan tutup debug</td><td style="text-align:left">Timer burst berhenti, reset, event nyata saja</td></tr></tbody></table></div>
+<p>Uji dua viewport pada HP berbeda jika tersedia. Jika hanya satu HP, uji ukuran aslinya dan tandai ukuran lain Belum diuji; jangan mengklaim pemeriksaan yang tidak dilakukan. Panel debug boleh scroll ketika dibuka; panggung live tidak. Perhatikan panas HP, lag sentuhan, penggunaan memori yang tampak lewat counter, dan ulang burst beberapa kali. Jangan menganggap 100/detik sebagai kapasitas resmi LinkTok.</p>
+<h2 id="bab-4-4-5-uji-sambungan-putus-dan-pulih">4.5 Uji sambungan putus dan pulih</h2>
+<ol><li>Keluar dari simulator lokal; pastikan socket tersambung.</li><li>Tekan <strong>Hentikan</strong> di LinkTok tanpa menutup tab scene. Kembali ke scene. Status socket harus terputus; status TikTok tidak diketahui.</li><li>Tekan <strong>Mulai</strong>, lihat port di kartu Server event, kembali ke scene.</li><li>Tunggu reconnect: siklus 2,5 detik ditambah waktu percobaan port (timeout 2 detik per port). Tab latar bisa ditunda Android; ukur pada tab aktif.</li><li>Bila port berubah, periksa koneksi ke port baru; bila halaman ikut gagal dimuat, buka kembali scene lewat LinkTok. Muat ulang bisa mereset data memori.</li><li>Pancing satu event, pastikan tidak diproses ganda. Catat hasil.</li></ol>
+<h2 id="bab-4-4-6-uji-alur-live-nyata">4.6 Uji alur live nyata</h2>
+<p>Setelah simulasi lolos, saatnya mencoba alur nyata:</p>
+<ol><li>Hentikan service di <code>LinkTok</code>.</li><li>Ganti mode ke <strong>Keduanya</strong> bila ingin popup bawaan juga tampil, atau tetap <strong>WebSocket</strong> bila hanya halaman scene.</li><li>Matikan Mode simulasi, isi username TikTok yang sedang live.</li><li>Tekan <strong>Mulai</strong>.</li><li>Buka Chrome dengan halaman scene, lalu pindah ke aplikasi TikTok dan mulai live dengan mode screen share.</li><li>Minta satu akun lain mengirim komentar, like, dan gift.</li></ol>
+<p>Beberapa hal yang perlu diperhatikan:</p>
+<ul><li><strong>Jangan biarkan layar mati.</strong> Atur waktu tidur layar ke "tidak pernah" selama pengujian.</li><li><strong>Aktifkan mode Jangan Ganggu</strong> agar notifikasi lain tidak muncul di layar live.</li><li><strong>Kunci aplikasi di daftar recent</strong> agar <code>LinkTok</code> dan Chrome tidak ditutup paksa.</li><li><strong>Uji dengan akun tes dulu.</strong> Jangan langsung live di akun besar dengan kode yang belum teruji.</li><li><strong>Geser floating widget TikTok ke tepi.</strong> Saat memakai mode Mobile Gaming / Screen Share, TikTok memunculkan ikon kamera atau komentar kecil yang ikut terekam bila dibiarkan di tengah layar.</li><li><strong>Sembunyikan bilah alamat Chrome.</strong> Buka menu Chrome lalu pilih <strong>Tambahkan ke Layar Utama</strong> (Add to Home Screen). Perilaku layar penuh bergantung pada Chrome dan halaman; periksa hasilnya, jangan anggap bilah URL pasti hilang.</li></ul>
+<h2 id="bab-4-4-7-opsional-zona-aman-ui-tiktok-live">4.7 Opsional — Zona aman UI TikTok LIVE</h2>
+<p>Bagian ini <strong>opsional</strong>. Lewati saja kalau halaman scene hanya diuji di Chrome atau di layar terpisah. Lakukan kalau halaman scene akan ditumpuk di atas siaran TikTok LIVE di HP yang sama, karena UI TikTok akan menutupi sebagian layar.</p>
+<p><strong>Tidak ada angka resmi dari TikTok untuk LIVE.</strong> Angka safe zone yang sering dikutip (atas 130 px, bawah 484 px, kiri 44 px, kanan 140 px) berlaku untuk video/iklan In-Feed, <strong>bukan</strong> LIVE. Angka di bawah adalah estimasi komunitas dari pengukuran layar HP; anggap sebagai margin, bukan ukuran pasti.</p>
+<p>Estimasi area yang tertutup UI TikTok LIVE pada kanvas 1080×1920:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Zona</th><th style="text-align:left">Yang menutupi</th><th style="text-align:left">Estimasi cakupan</th></tr></thead><tbody><tr><td style="text-align:left">Atas</td><td style="text-align:left">Avatar host, nama, jumlah penonton, tombol tutup</td><td style="text-align:left">12–15% → ±230–280 px</td></tr><tr><td style="text-align:left">Bawah</td><td style="text-align:left">Feed komentar, input, tombol gift/like/share</td><td style="text-align:left">25–36% → ±480–690 px</td></tr><tr><td style="text-align:left">Kanan (dari tengah ke bawah)</td><td style="text-align:left">Hati/like dan gift combo</td><td style="text-align:left">12% → ±130 px</td></tr><tr><td style="text-align:left">Tengah</td><td style="text-align:left">Kosong — area paling aman</td><td style="text-align:left">Y ±280–1240 px (±50% tinggi)</td></tr></tbody></table></div>
+<p>Pedoman praktis:</p>
+<ul><li>Taruh konten penting di <strong>tengah-atas</strong>, kira-kira Y 280–1240 px pada kanvas 1080×1920.</li><li>Jangan taruh teks penting di <strong>kuartal bawah</strong> (di bawah ±1240–1400 px) atau di <strong>tepi kanan bagian bawah</strong>.</li><li>Gift alert dan goal bar paling aman di tengah atau tepat di bawah header (±260 px dari atas), bukan di pojok.</li><li>Label minimal ±500–600 px lebarnya di kanvas 1080 agar terbaca di HP.</li><li><code>env(safe-area-inset-top)</code> dan <code>env(safe-area-inset-bottom)</code> hanya menangani notch/gesture bar HP, <strong>bukan</strong> UI TikTok.</li><li>Posisi UI bergeser antar versi aplikasi, rasio layar, ukuran font sistem, dan jumlah komentar. Verifikasi dengan live tes singkat di HP.</li></ul>
+<p>Kalau ingin menerapkannya, kamu bisa meminta chatbot menyesuaikan tata letak tanpa mengubah logika. Kirim prompt tambahan ini ke percakapan yang sama:</p>
+<pre class="prompt"><code class="language-text">Ubah HANYA posisi dan batas tata letak halaman. Jangan mengubah logika WebSocket, penanganan event, atau keamanan teks.
+
+Anggap halaman ditampilkan di atas UI TikTok LIVE pada kanvas portrait 9:16, dengan estimasi area tertutup: atas 14% tinggi layar, bawah 34% tinggi layar, dan tepi kanan 13% lebar layar mulai dari tengah ke bawah.
+
+Terapkan:
+1. Definisikan variabel CSS --safe-top: 14vh; --safe-bottom: 34vh; --safe-right: 13vw; dan pakai di seluruh elemen HUD, sapaan, dan lampion.
+2. Letakkan HUD (jumlah penonton/status) di bawah --safe-top dan tidak melewati --safe-right.
+3. Letakkan sapaan follow/share/join di atas --safe-bottom.
+4. Batasi kemunculan lampion dan efek gift di antara --safe-top dan --safe-bottom, dan jangan sampai masuk tepi kanan.
+5. Teks penting tetap berada di tengah-atas layar; jangan ada elemen penting di kuartal bawah.
+6. Tampilan harus tetap enak dilihat saat tidak ada event dan tidak ada elemen yang keluar layar.
+
+Kembalikan kode utuh yang sudah diubah dalam satu blok kode.</code></pre>
+<p>Setelah kode baru dipasang, uji ulang Bab 4.3 dan lihat hasilnya di HP dengan UI TikTok aktif. Kalau ada elemen yang masih tertutup, geser ke atas atau ke tengah, lalu minta chatbot menyesuaikan lagi.</p>
+<h2 id="bab-4-4-8-checklist-sebelum-go-live">4.8 Checklist sebelum Go Live</h2>
+<ul><li class="task"><input type="checkbox" disabled><span>Semua event di Bab 4.3 dan T01–T10 brief telah diuji; event yang diabaikan tidak bereaksi.</span></li><li class="task"><input type="checkbox" disabled><span>File HTML utama (dan aset pendamping) sudah ada di <code>LinkTok</code> lewat <strong>Editor scene</strong> atau <strong>Pilih HTML</strong>; tidak ada pesan gagal simpan, dan edit terakhir sudah tersimpan.</span></li><li class="task"><input type="checkbox" disabled><span>Komentar dengan simbol HTML tidak merusak halaman.</span></li><li class="task"><input type="checkbox" disabled><span>Sambungan pulih otomatis setelah <code>LinkTok</code> dihentikan dan dimulai lagi.</span></li><li class="task"><input type="checkbox" disabled><span>Port cadangan diuji bila tersedia; jika belum bisa, catat Belum diuji.</span></li><li class="task"><input type="checkbox" disabled><span>Halaman tetap enak dilihat saat tidak ada event.</span></li><li class="task"><input type="checkbox" disabled><span>Halaman tidak error saat menerima event yang tidak dikenal.</span></li><li class="task"><input type="checkbox" disabled><span>Tidak ada jaringan eksternal dari scene; aset hanya lokal dan WebSocket LinkTok. Debug/simulasi ditutup.</span></li><li class="task"><input type="checkbox" disabled><span>Tampilan muat di layar portrait dan teks terbaca.</span></li><li class="task"><input type="checkbox" disabled><span>Layar tidak tidur, notifikasi lain dimatikan, aplikasi dikunci.</span></li><li class="task"><input type="checkbox" disabled><span>Akun tes sudah mencoba alur penuh.</span></li></ul>
+<p>Kalau ada yang gagal, jangan langsung menyalahkan AI atau <code>LinkTok</code>. Bab 5 berisi cara mencari penyebabnya dengan cepat.</p>
+</div>
+</section>
+<section class="chapter" id="bab-5">
+<header class="chapter-head">
+<p class="eyebrow">Bab 5</p>
+<h1>Jurus Debugging &amp; Anti-Error Bareng AI</h1>
+</header>
+<div class="chapter-body">
+<h2 id="bab-5-5-1-prinsip-jangan-menebak-kumpulkan-bukti">5.1 Prinsip: jangan menebak, kumpulkan bukti</h2>
+<p>Saat halaman tidak berjalan, chatbot tidak bisa melihat layarmu. Kalau kamu hanya bilang "tidak jalan", AI akan menebak dan sering memperbaiki hal yang salah. Empat bukti berikut membuat jawaban AI jauh lebih tepat:</p>
+<ol><li><strong>Gejala</strong> — apa yang kamu lihat, di langkah mana.</li><li><strong>Pesan error</strong> — teks merah dari console atau panel debug.</li><li><strong>Potongan kode</strong> — fungsi yang dicurigai, bukan seluruh file bila terlalu panjang.</li><li><strong>ID tes dan brief</strong> — perilaku yang gagal, versi HTML, input, state sebelum dan sesudah.</li></ol>
+<h2 id="bab-5-5-2-template-prompt-debugging">5.2 Template prompt debugging</h2>
+<pre class="prompt"><code class="language-text">Halaman saya tidak berjalan seperti yang diharapkan.
+
+ID TES DAN VERSI HTML
+[tempel ID, brief terkait dan versi file]
+
+YANG SAYA LAKUKAN
+[contoh: buka http://127.0.0.1:8080/scene/, lalu klik tombol follow di
+halaman tes LinkTok]
+
+YANG SAYA HARAPKAN
+[contoh: muncul nama penonton dan animasi]
+
+YANG TERJADI
+[contoh: status di halaman tetap "menyambung", tidak ada reaksi]
+
+PESAN ERROR DI CONSOLE
+[tempel teks error lengkap, atau tulis "tidak ada error"]
+
+KODE YANG RELEVAN
+[tempel fungsi atau blok yang menangani WebSocket]
+
+TOLONG
+1. Sebutkan penyebab paling mungkin.
+2. Berikan perbaikan minimal, jangan menulis ulang seluruh file.
+3. Pertahankan CONFIG, state, handleEvent, keamanan dan tes lain.
+4. Kembalikan HTML utuh; jika terlalu panjang, jelaskan lokasi
+   perubahan dan blok pengganti dengan batas yang jelas.
+5. Sebutkan tes regresi yang harus saya ulang, jangan mengaku lulus.</code></pre>
+<p>Kalau kamu tidak tahu bagian kode mana yang relevan, tempel seluruh file. Tapi sebutkan dengan jelas gejala dan pesan errornya.</p>
+<h2 id="bab-5-5-3-cara-melihat-error-di-hp">5.3 Cara melihat error di HP</h2>
+<p>Chrome Android tidak menampilkan console secara langsung. Ada tiga cara:</p>
+<p><strong>A. Panel debug buatan sendiri.</strong> Minta chatbot menambahkan panel debug seperti di Bab 3. Ini cara paling mudah karena panel tampil di halaman yang sama.</p>
+<p><strong>B. Remote debugging lewat USB.</strong> Sambungkan HP ke komputer, buka <code>chrome://inspect</code> di Chrome komputer, lalu pilih tab HP. Ini memberi console lengkap, tetapi membutuhkan komputer.</p>
+<p><strong>C. Log sementara di layar.</strong> Minta chatbot menampilkan pesan error di elemen kecil di halaman:</p>
+<pre class="prompt"><code class="language-text">Tambahkan penangan window.onerror yang menampilkan pesan error
+terakhir di sebuah elemen kecil di pojok bawah layar. Jangan pakai
+alert. Elemen ini hanya terlihat jika ada error.</code></pre>
+<h2 id="bab-5-5-4-tabel-gejala-dan-penyebab-umum">5.4 Tabel gejala dan penyebab umum</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Gejala</th><th style="text-align:left">Penyebab paling sering</th><th style="text-align:left">Cara memeriksa</th></tr></thead><tbody><tr><td style="text-align:left">Layar putih total</td><td style="text-align:left">Error JavaScript saat halaman dimuat</td><td style="text-align:left">Lihat panel debug atau remote console</td></tr><tr><td style="text-align:left">Halaman tampil, status tidak pernah tersambung</td><td style="text-align:left">Mode <code>LinkTok</code> masih <strong>Overlay</strong>; service belum dimulai; port salah</td><td style="text-align:left">Cek kartu Server event, pastikan <strong>Server aktif</strong></td></tr><tr><td style="text-align:left">Tersambung sebentar lalu putus</td><td style="text-align:left">Halaman tidak mencoba ulang; <code>LinkTok</code> dihentikan</td><td style="text-align:left">Cek logika reconnect 2,5 detik</td></tr><tr><td style="text-align:left">Event masuk di halaman tes tapi tidak di halaman scene</td><td style="text-align:left">Nama field salah atau tipe event tidak dikenali</td><td style="text-align:left">Bandingkan dengan kontrak di Lampiran</td></tr><tr><td style="text-align:left">Komentar tampil, gift tidak</td><td style="text-align:left">Kode hanya menangani <code>comment</code></td><td style="text-align:left">Minta AI menambah handler <code>gift</code></td></tr><tr><td style="text-align:left">Teks penonton tampil sebagai kode HTML</td><td style="text-align:left">Kode memakai <code>innerHTML</code></td><td style="text-align:left">Ganti ke <code>textContent</code></td></tr><tr><td style="text-align:left">Suara tidak keluar</td><td style="text-align:left">Browser memblokir audio sebelum ada sentuhan pengguna</td><td style="text-align:left">Minta tombol "Aktifkan suara" yang dipanggil sekali di awal</td></tr><tr><td style="text-align:left">Halaman makin lambat</td><td style="text-align:left">Efek atau elemen menumpuk tanpa dibersihkan</td><td style="text-align:left">Batasi jumlah partikel dan hapus elemen lama</td></tr><tr><td style="text-align:left">Tampilan terpotong di HP</td><td style="text-align:left">Layout dirancang untuk desktop</td><td style="text-align:left">Minta perbaikan untuk portrait 9:16</td></tr><tr><td style="text-align:left">Halaman menampilkan 404 "Belum ada halaman scene"</td><td style="text-align:left">Belum ada HTML utama</td><td style="text-align:left">Buat file di <strong>Editor scene</strong>, atau tekan <strong>Pilih HTML</strong> di kartu Halaman scene, lalu buka lagi</td></tr><tr><td style="text-align:left">CSS, JS, atau gambar tidak termuat</td><td style="text-align:left">Path aset diawali <code>/</code> atau aset belum ditambahkan</td><td style="text-align:left">Pakai path relatif (<code>style.css</code>, <code>assets/a.png</code>) dan tambahkan lewat <strong>Editor scene</strong> (buat/impor), <strong>Tambah aset</strong>, atau <strong>Impor folder</strong></td></tr><tr><td style="text-align:left">Halaman jalan di laptop, tidak di HP</td><td style="text-align:left">Memakai file eksternal atau <code>file://</code> yang dialihkan ke <code>content://</code></td><td style="text-align:left">Simpan di <strong>Editor scene</strong> atau pilih lewat <strong>Pilih HTML</strong>, lalu buka dengan <strong>Buka halaman scene</strong></td></tr><tr><td style="text-align:left">Editor scene menolak file</td><td style="text-align:left">File biner, UTF-8 tidak valid, atau lebih dari 5 MB</td><td style="text-align:left">Simpan sebagai teks UTF-8 biasa di bawah 5 MB</td></tr></tbody></table></div>
+<h2 id="bab-5-5-5-tiga-masalah-yang-paling-sering-terjadi">5.5 Tiga masalah yang paling sering terjadi</h2>
+<h3 id="bab-5-masalah-1-websocket-tidak-tersambung">Masalah 1: WebSocket tidak tersambung</h3>
+<p>Periksa berurutan:</p>
+<ol><li><code>LinkTok</code> benar-benar berjalan? Kartu Server event harus bertuliskan <strong>Server aktif</strong>.</li><li>Mode-nya apa? Mode <strong>Overlay</strong> tidak membuka server. Ganti ke <strong>WebSocket</strong> atau <strong>Keduanya</strong>.</li><li>Alamat di kartu Server event sama dengan yang dipakai halaman? Kalau kartu menulis <code>8081</code>, halaman harus mencoba <code>8081</code>.</li><li>Halaman dibuka lewat tombol <strong>Buka halaman scene</strong> di <code>LinkTok</code> (<code>http://127.0.0.1:&lt;port&gt;/scene/</code>)? Jangan dari <code>file://</code>, karena Chrome Android bisa mengalihkannya ke <code>content://media/...</code>.</li><li>Apakah ada aplikasi lain yang memakai port tersebut? <code>LinkTok</code> akan pindah port, tetapi kode halaman harus ikut mencoba rentang <code>8080–8089</code>.</li></ol>
+<p>Kalau semua benar, minta AI memeriksa bagian koneksi dengan prompt:</p>
+<pre class="prompt"><code class="language-text">Periksa fungsi koneksi WebSocket di kode ini. Pastikan ia mencoba
+port URL scene dulu, lalu port terakhir berhasil dan 8080–8089.
+Satu socket dan satu timer; timeout percobaan 2 detik, jeda
+reconnect 2,5 detik setelah siklus gagal atau terputus. Jelaskan masalahnya sebelum
+memberi perbaikan.</code></pre>
+<h3 id="bab-5-masalah-2-audio-diblokir-browser">Masalah 2: Audio diblokir browser</h3>
+<p>Chrome tidak mengizinkan suara atau TTS berbunyi sebelum pengguna menyentuh halaman. Ini bukan bug.</p>
+<p>Solusinya: minta tombol kecil <strong>Aktifkan suara</strong> yang membuat satu bunyi pendek atau memanggil <code>speechSynthesis</code> saat ditekan. Setelah itu audio lain biasanya diizinkan untuk sesi tersebut. Jangan mengandalkan audio untuk informasi penting; tetap sediakan reaksi visual.</p>
+<h3 id="bab-5-masalah-3-event-datang-terlalu-cepat">Masalah 3: Event datang terlalu cepat</h3>
+<p>Saat live ramai, <code>comment</code>, <code>like</code>, dan <code>join</code> bisa datang puluhan per detik. Kalau setiap event membuat elemen baru, halaman akan berat dan akhirnya berhenti.</p>
+<p>Minta AI menambahkan pagar:</p>
+<pre class="prompt"><code class="language-text">Batasi reaksi sesuai angka di Scene Brief dan System Contract.
+Gabungkan render dan efek; jangan membuang skor like/gift hanya
+untuk mengurangi animasi. Hapus DOM/timer yang sudah selesai.
+Gunakan counter dan ulang burst U06. Jangan mengubah batas
+atau mekanik tanpa persetujuan.</code></pre>
+<h2 id="bab-5-5-6-saat-ai-berhalusinasi">5.6 Saat AI berhalusinasi</h2>
+<p>Kadang AI mengarang field yang tidak ada, misalnya <code>giftCount</code> padahal kontraknya <code>count</code>, atau menambahkan <code>fetch</code> ke alamat internet. Tanda-tandanya:</p>
+<ul><li>Kode memakai nama field yang tidak ada di kontrak.</li><li>Ada URL <code>https://</code> selain WebSocket lokal.</li><li>Ada library dari CDN.</li><li>AI mengaku sudah menguji padahal tidak bisa menjalankan kode.</li></ul>
+<p>Cara mengembalikannya:</p>
+<pre class="prompt"><code class="language-text">Berhenti. Kontrak event LinkTok hanya berisi field berikut:
+[tempel kontrak dari Lampiran].
+Periksa kode ini dan sebutkan semua tempat yang memakai field di
+luar daftar itu. Jangan menambah fitur baru. Perbaiki hanya field
+yang salah.</code></pre>
+<p>Kalau percakapan sudah terlalu panjang dan AI mulai lupa kontrak, mulai chat baru dan tempel System Contract, brief final, tes dan kode terakhir (Lampiran D). Ini lebih cepat daripada memperbaiki berulang kali.</p>
+<h2 id="bab-5-5-7-checklist-sebelum-menyerah-pada-satu-kode">5.7 Checklist sebelum menyerah pada satu kode</h2>
+<ul><li class="task"><input type="checkbox" disabled><span>Sudah membaca pesan error di console atau panel debug.</span></li><li class="task"><input type="checkbox" disabled><span>Sudah memastikan <code>LinkTok</code> aktif dan mode-nya benar.</span></li><li class="task"><input type="checkbox" disabled><span>Sudah mencoba mengirim event dari halaman tes.</span></li><li class="task"><input type="checkbox" disabled><span>Sudah membandingkan nama field dengan kontrak di Lampiran.</span></li><li class="task"><input type="checkbox" disabled><span>Sudah memilih ulang file HTML di LinkTok, muat ulang, mengulang tes gagal dan tes regresi.</span></li><li class="task"><input type="checkbox" disabled><span>Sudah mencoba di chat baru dengan Master Prompt bila AI mulai berputar.</span></li></ul>
+<p>Kalau kode dari AI tetap bermasalah setelah dua kali perbaikan, lebih baik minta versi yang lebih sederhana:</p>
+<pre class="prompt"><code class="language-text">Tulis ulang fitur ini dengan versi paling sederhana yang memenuhi
+kebutuhan. Kurangi animasi dan efek. Prioritaskan agar event masuk
+dan tampil dengan benar. Kode harus satu file dan mudah dibaca. Jangan menghapus
+fitur wajib; jika batasan perlu berubah, usulkan perubahan brief.</code></pre>
+<p>Sering kali versi sederhana yang jalan lebih berharga daripada versi megah yang tidak pernah selesai.</p>
+<h2 id="bab-5-5-8-debugging-visual-tanpa-merusak-mekanik">5.8 Debugging visual tanpa merusak mekanik</h2>
+<p>Jika skor benar tetapi tampilan generik, jangan meminta "buat lebih keren". Tempel Visual Direction, beri tangkapan layar dan sebutkan dua perubahan spesifik (misalnya simpul tali terlalu kecil, timer menutup soal). Minta perubahan CSS/render saja seperti Bab 3.5. Ulang acceptance test mekanik setelah polish. Simpan versi sebelumnya jika hasil baru lebih buruk.</p>
+</div>
+</section>
+<section class="chapter" id="bab-6">
+<header class="chapter-head">
+<p class="eyebrow">Bab 6</p>
+<h1>4 Blueprint Ide Lain Tinggal Pakai</h1>
+</header>
+<div class="chapter-body">
+<p>Salin System Contract (3.2), lalu ganti bagian TUGAS SAYA dengan salah satu blok berikut. Semuanya memakai angka rancangan scene, bukan batas resmi LinkTok. Uji di HP sesuai Bab 4. Identitas visual boleh kamu ubah, tetapi jangan mengubah mekanik tanpa memperbarui tes.</p>
+<h2 id="bab-6-6-1-kuis-komentar-studio-kilat">6.1 Kuis Komentar — Studio Kilat</h2>
+<p><strong>Konsep:</strong> studio kuis TV; penonton ingin menjawab benar lebih cepat, bukan membeli kemenangan.</p>
+<pre class="prompt"><code class="language-text">SCENE BRIEF: STUDIO KILAT
+Visual: panggung TV retro, papan soal tunggal y 20–43%,
+empat pilihan A–D dalam dua baris y 44–64%; timer di atas
+soal, pinggir cahaya kuning; navy #13213B, krem #FFF4D8,
+kuning #FFCC4D, merah #B52F36; sans tebal 24 px soal,
+18 px pilihan; tanpa kartu kaca. Efek benar flash outline
+hijau 300 ms, salah outline merah 300 ms tanpa goyangan.
+Instruksi tetap: "Ketik A, B, C, atau D".
+Data lokal: 5 soal orisinal tetap, masing-masing 4 pilihan
+unik dan 1 kunci; soal pertama "2 + 3?" A 4 B 5 C 6 D 7.
+Terima hanya huruf atau teks pilihan yang cocok tepat setelah
+trim dan lowercase. Jangan tampilkan komentar/nama mentah.
+Nama peserta berupa label lokal P001 dst (maks 200).
+Event | kondisi | reaksi
+comment | QUESTION, pilihan cocok, peserta belum menjawab |
+catat 1 jawaban (benar/salah); benar +1 skor, catat urutan
+benar; indikator jumlah jawaban dan feedback berubah.
+gift | coins &gt;0 | nyalakan lampu apresiasi 600 ms, tanpa skor
+atau hak menjawab tambahan; gabungkan jika sedang menyala.
+like | valid | lampu tepi menyala 300 ms, gabungkan efek.
+follow | valid | sapaan tetap "Selamat datang!" 2 detik.
+share | QUESTION | tambah 5 detik, max +10 detik per putaran.
+join | valid | abaikan.
+room | valid | ubah jumlah penonton, bukan jumlah peserta.
+status | valid | indikator TikTok.
+State: QUESTION 30 detik → RESULT 4 detik → QUESTION berikut.
+Pada RESULT tampilkan kunci dan maksimal 3 label penjawab
+benar tercepat (urutan tiba, bukan ts), beserta skor kumulatif.
+Tidak ada jawaban/share diterima setelah deadline; tick dahulu
+sebelum handleEvent. Setelah 5 soal → END 8 detik tampil
+3 skor kumulatif tertinggi (seri: label urutan masuk), reset.
+Jika tidak ada jawaban, tampil "Belum ada jawaban benar".
+Sepi: timer tetap jalan, tidak membuat jawaban palsu.
+Ramai: 30 comment/detik maks, 200 peserta selama sesi;
+tolak identitas baru jika penuh, hitung event valid lain.
+Sapaan max 1 aktif + 2 antre, buang tertua; tidak menutup soal.
+Koneksi putus: timer/soal tetap berjalan, label offline;
+pulih tanpa reset atau replay. Tidak ada penyimpanan permanen.
+Acceptance Test (reset tiap tes):
+T01 B, b atau " 5 " dari user berbeda → masing-masing +1.
+T02 user A lalu B dalam putaran → satu jawaban, skor 0.
+T03 komentar kosong/X → tidak tercatat; user HTML → label aman.
+T04 share 3x → deadline bertambah 10 detik saja.
+T05 gift coins 6 count 2 → skor tetap; like juga tetap.
+T06 saat RESULT kirim B → abaikan; soal berikut menerima user.
+T07 201 identitas dengan jeda agar tidak kena rate limit → max 200; burst 100/detik ×10 detik → stabil.
+T08 room 0 dan status connected → 0; status WS independen.
+T09 putus/pulih → timer tetap maju, satu socket.
+T10 lima putaran → END lalu reset; idle dan kedua viewport muat.</code></pre>
+<p>Gift dibuat sebagai apresiasi visual, bukan hak menjawab ulang. Ini pilihan desain agar kuis tetap mudah dipahami dan adil.</p>
+<h2 id="bab-6-6-2-voting-dan-tarik-tambang-arena-dua-kubu">6.2 Voting dan Tarik Tambang — Arena Dua Kubu</h2>
+<p><strong>Konsep:</strong> tali sungguhan secara visual, bukan dua kartu polling. Penonton melihat tarikan mereka mengubah posisi simpul.</p>
+<pre class="prompt"><code class="language-text">SCENE BRIEF: ARENA DUA KUBU
+Visual: arena tali horizontal y 43%; garis tengah putih,
+simpul di tengah dan dua tim siluet geometris orisinal.
+Kubu MERAH #B93232 kiri, BIRU #235DA8 kanan, dasar #F3E8CF.
+Label besar kedua tim, skor 24 px, timer y 20%; jelaskan
+"#merah / #biru" di y 62%. Simpul bergerak 200 ms ease-out,
+posisi 15–85% lebar. Tanpa dashboard, efek maks 20 partikel.
+Mekanik: skor merah M, biru B; posisi simpul = clamp(50 +
+35*(B-M)/max(1,B+M),15,85) persen. Skor tetap terlihat.
+Event | kondisi | reaksi
+comment | PLAY, tepat satu tag kubu (kapital diabaikan),
+cooldown 500 ms/user | pilih kubu terakhir, +1 tarikan.
+Jika dua tag berbeda atau tidak ada tag, abaikan.
+gift | PLAY, coins&gt;0 dan punya kubu | tambah
+min(20,max(1,floor(coins/10))) ke kubu terakhir; jika belum
+punya kubu abaikan; efek tali 400 ms.
+like | PLAY, punya kubu | efek tepi kubu 250 ms, tanpa skor.
+follow | PLAY, belum punya kubu | masuk kubu acak dan +1;
+jika sudah punya kubu tidak berubah.
+share | PLAY, punya kubu, cooldown 5 detik/user | +1 tarikan.
+join | valid | abaikan.
+room | valid | ganti indikator jumlah penonton.
+status | valid | indikator TikTok.
+State: PLAY 60 detik → RESULT 5 detik → PLAY reset skor,
+pilihan kubu dan cooldown; tampil merah/biru menang
+berdasarkan skor, atau SERI. Deadline diperiksa sebelum event;
+RESULT mengabaikan aksi skor. room/status tetap diproses.
+Sepi: tali diam, bendera berayun tiap 8 detik; seri bila 0:0.
+Ramai: 30 comment/detik, 200 identitas per putaran, tolak
+user baru ketika penuh; jumlah skor masing-masing cap
+1.000.000 per putaran. Gabungkan render per frame, tanpa
+antrean animasi tarikan. Tidak tampilkan nama/komentar.
+Putus: label offline, ronde tetap jalan; pulih tanpa reset.
+Acceptance Test (reset tiap tes):
+T01 #MERAH → M=1; #biru dari user lain → B=1, simpul 50%.
+T02 #merah #biru → tidak berubah; komentar kosong → tidak berubah.
+T03 user sama 2 tag sah dalam 500 ms → hanya 1 tarikan.
+T04 pilih biru; gift coins=25 count=3 → B dari 1 menjadi 3.
+Gift coins=0 atau user tanpa tim → tidak berubah.
+T05 follow baru → satu tim +1; follow ulang → tidak berubah.
+T06 share dua kali dalam 5 detik → +1 saja; like tanpa skor.
+T07 100 komentar/detik ×10 detik → identitas &lt;=200,
+render stabil; simpul selalu 15–85%.
+T08 room 0 valid; room -1 ditolak. Status tidak mengubah skor.
+T09 setelah 60 detik hasil sesuai skor, event saat RESULT
+diabaikan, setelah 5 detik reset; putus/pulih tidak reset.
+T10 idle seri; kedua viewport tidak terpotong, reduced motion aman.</code></pre>
+<h2 id="bab-6-6-3-papan-like-dan-gift-panggung-apresiasi">6.3 Papan Like dan Gift — Panggung Apresiasi</h2>
+<p><strong>Konsep:</strong> tiga posisi podium, seperti papan skor pertunjukan. Like tetap punya nilai; gift tidak dihitung dua kali.</p>
+<pre class="prompt"><code class="language-text">SCENE BRIEF: PANGGUNG APRESIASI
+Visual: podium peringkat 2–1–3 di y 35–58%, podium 1 paling
+tinggi; nama label dan angka terbaca (18 px); latar teater
+arang #17191E, emas #D8B65B, krem #F7F2E8. Lampu sorot
+statis, peralihan posisi 300 ms tanpa kedip; ticker y 63%.
+Instruksi: "Like dan gift menambah poin". Tanpa card/sidebar.
+Data user: key username utuh tervalidasi; label P001 dst.
+Nama asli hanya tampil bila host menyetujui di panel opt-in
+?moderate=1; max 20 kandidat nama, buang tertua, tidak auto-
+approve. Saat screen share, buka panel hanya saat jeda.
+Mekanik per user: L = total like, C = total coins; urutkan
+dengan integer 10*C + L (poin tampil /10 dengan 1 desimal).
+Seri: urutan masuk pertama lebih dulu. Cap L,C masing-masing
+1.000.000. Tidak pernah coins*count.
+Event | kondisi | reaksi
+like | valid | L += count; bila melewati kelipatan 50 per user,
+satu perayaan 600 ms meski melewati banyak milestone.
+gift | coins&gt;0 | C += coins; update ranking; perayaan 800 ms
+jika coins &gt;=10.
+comment | tepat "!halo" | ticker teks tetap "Halo!" 3 detik;
+tanpa teks penonton, cooldown 5 detik/user.
+follow | valid | ticker "Terima kasih sudah mengikuti!" 3 detik.
+share | valid | ticker "Terima kasih sudah berbagi!" 3 detik.
+join | valid | abaikan.
+room | valid | ganti jumlah penonton.
+status | valid | indikator TikTok.
+State: RUNNING terus; podium kosong tampil "Belum ada poin".
+Efek dan ticker independen, satu efek besar aktif; gift
+prioritas atas like yang menunggu, tidak memotong efek aktif;
+max 3 efek antre buang tertua dari prioritas terendah;
+ticker 1 aktif + 2 antre, buang tertua.
+Sepi: lampu statis, skor tetap, tidak ada peringkat palsu.
+Ramai: max 200 record user (like/gift/comment dengan cooldown
+memakai batas bersama); tolak identitas baru saat penuh,
+data lama tetap. Render skor max sekali per frame.
+Reset hanya tombol host di panel debug atau muat ulang scene.
+Putus: label offline dan skor tetap; pulih tidak mereset.
+Acceptance Test (reset tiap tes):
+T01 like count=5 → L=5, poin 0.5.
+T02 gift count=3 coins=12 → C=12, poin 12.0 (bukan 36).
+T03 L=49 lalu count=5 → L=54 dan satu perayaan.
+T04 dua user poin setara → user pertama tetap di atas.
+T05 !halo → ticker Halo!; HTML bebas → tidak tampil.
+T06 nama tidak disetujui → label P; setujui → nama aman.
+T07 201 user (like 1 tiap user) → record &lt;=200; burst like/gift tidak hilangkan
+skor user yang diterima kecuali cap; antre efek &lt;=3.
+T08 gift 0, count -1, JSON rusak → tidak mengubah poin.
+T09 putus dan pulih → ranking tetap, satu socket.
+T10 room 0, status, idle; reset skor, kedua viewport muat.</code></pre>
+<h2 id="bab-6-6-4-mini-game-reaktif-monster-dan-nyawa">6.4 Mini-Game Reaktif — Monster dan Nyawa</h2>
+<p><strong>Konsep:</strong> satu monster orisinal dari bentuk geometris, diserang bersama oleh penonton. Tidak perlu aset game lain.</p>
+<pre class="prompt"><code class="language-text">SCENE BRIEF: PENJAGA KRISTAL
+Visual: gua batu biru tua #152B36, monster kristal buatan
+sendiri dengan tiga tanduk geometris warna #83DBCF,
+mata bulat, retakan cahaya. Monster pusat y 37%, lebar 48%.
+HP monster di y 20%, HP tim di y 62%, teks 18 px dan angka
+HP terlihat. Instruksi "Ketik serang • Like untuk pulih".
+Serangan kilat putih 150 ms, kalah pecahan max 30 partikel
+2 detik; tanpa efek getar layar. Reduced motion pakai label.
+Mekanik: ronde 1 HP monster 20, HP tim 100; max HP monster
+min(200,20+5*(ronde-1)), ronde max 37. Monster menyerang
+tim -5 setiap 3 detik ketika ACTIVE; saat offline/idle tetap
+berjalan, tidak dianggap aksi penonton.
+Event | kondisi | reaksi
+comment | ACTIVE, tepat "serang" atau "tembak" setelah
+trim/lowercase, cooldown 500 ms/user | monster HP -1;
+jangan proses ulang satu komentar.
+gift | ACTIVE, coins&gt;0 | monster max HP dan HP sekarang
+naik min(10,max(1,floor(coins/10))) hingga cap 200
+(tambah hanya selisih max HP); kilat aura 400 ms.
+like | ACTIVE | HP tim +count sampai 100.
+follow | ACTIVE | HP tim +1 sampai 100.
+share | ACTIVE | HP tim +1 sampai 100.
+join | valid | abaikan.
+room | valid | ganti jumlah penonton.
+status | valid | indikator TikTok.
+State: ACTIVE → WIN (monster 0) atau LOSE (tim 0), 2 detik
+→ ACTIVE. WIN naik ronde (cap 37), LOSE ulang ronde yang sama.
+Keduanya reset HP tim 100, HP monster ke rumus ronde, cooldown.
+Periksa deadline serangan monster sebelum event. Jika tim
+mencapai 0 pada tick, LOSE lebih dulu; event selanjutnya
+saat WIN/LOSE diabaikan kecuali room/status. Tidak ada gift
+atau serangan tertunda. Timer serangan berikut dari awal ACTIVE.
+Sepi: monster bernapas tiap 3 detik; permainan dapat kalah
+karena serangan monster, tanpa penonton palsu.
+Ramai: &lt;=30 comment/detik, max 200 key cooldown per ronde,
+tolak penyerang baru jika penuh; gabungkan efek serangan,
+max 30 partikel, tidak antre. HP tidak negatif.
+Putus: label offline, ronde tetap jalan; pulih tanpa replay.
+Acceptance Test (reset tiap tes):
+T01 serang user A → monster 19; "SERANG" user B → 18.
+T02 user A dua serangan &lt;500 ms → -1 saja; "menyerang" abaikan.
+T03 gift coins=5 count=3 → monster max/current 21;
+coins=0 tidak berubah; gift berulang max HP &lt;=200.
+T04 setelah tick pertama tim 95; like 5 →100; like lagi →100.
+T05 20 user berbeda serang sebelum tim kalah → WIN 2s,
+ronde 2 HP 25.
+T06 tanpa heal hingga tim 0 → LOSE 2s, ulang ronde HP tim100.
+T07 event serang/gift saat WIN/LOSE → tidak ubah HP.
+T08 burst 100 comment/detik ×10 detik → max 200 cooldown,
+partikel &lt;=30, tidak negatif; malformed JSON aman.
+T09 putus/pulih, label benar, tidak menggandakan tick/socket.
+T10 room 0, status, idle dan kedua viewport muat.</code></pre>
+<h2 id="bab-6-6-5-cara-memilih-blueprint">6.5 Cara memilih blueprint</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Kalau kamu ingin...</th><th style="text-align:left">Pilih</th></tr></thead><tbody><tr><td style="text-align:left">Interaksi yang mudah dipahami penonton baru</td><td style="text-align:left">Studio Kilat</td></tr><tr><td style="text-align:left">Live kompetitif dan kerja sama</td><td style="text-align:left">Arena Dua Kubu</td></tr><tr><td style="text-align:left">Apresiasi like dan donasi</td><td style="text-align:left">Panggung Apresiasi</td></tr><tr><td style="text-align:left">Nuansa gaming dan aksi cepat</td><td style="text-align:left">Penjaga Kristal</td></tr></tbody></table></div>
+<p>Mulai satu blueprint, jalankan acceptance test, lalu polish. Angka, warna, dan mekanik di Bab 6 adalah pilihan contoh yang dapat kamu ubah; ubah brief dan tes bersamaan. Jangan gabungkan empat permainan sebelum masing-masing stabil.</p>
+</div>
+</section>
+<section class="chapter" id="lampiran">
+<header class="chapter-head">
+<p class="eyebrow">Lampiran</p>
+<h1>Contekan JSON &amp; Template Reset Chat</h1>
+</header>
+<div class="chapter-body">
+<h2 id="lampiran-a-alamat-dan-port">A. Alamat dan port</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Hal</th><th style="text-align:left">Nilai</th></tr></thead><tbody><tr><td style="text-align:left">WebSocket</td><td style="text-align:left"><code>ws://127.0.0.1:8080/live</code></td></tr><tr><td style="text-align:left">Port cadangan</td><td style="text-align:left"><code>8080</code> sampai <code>8089</code>; prioritaskan port URL scene dan port terakhir berhasil</td></tr><tr><td style="text-align:left">Halaman tes</td><td style="text-align:left"><code>http://127.0.0.1:8080/</code></td></tr><tr><td style="text-align:left">Halaman scene</td><td style="text-align:left"><code>http://127.0.0.1:8080/scene/</code></td></tr><tr><td style="text-align:left">Batas jaringan</td><td style="text-align:left">Loopback saja, satu HP yang sama</td></tr><tr><td style="text-align:left">Mode yang membuka server</td><td style="text-align:left"><strong>WebSocket</strong> dan <strong>Keduanya</strong></td></tr></tbody></table></div>
+<p>Alamat <code>/scene</code> tanpa garis miring di akhir otomatis diarahkan ke <code>/scene/</code> agar path aset relatif tetap benar.</p>
+<p>Selalu pakai alamat yang tertulis di kartu <strong>Server event</strong> pada layar utama <code>LinkTok</code>.</p>
+<h2 id="lampiran-b-kontrak-event">B. Kontrak event</h2>
+<p>Setiap pesan adalah satu objek JSON. Ini ringkasan dari naskah asal, belum diverifikasi ulang pada APK. Contoh bukan daftar lengkap nilai enum atau jaminan urutan/pengiriman. Aturan validasi System Contract Bab 3.2 merupakan kebijakan aplikasi, bukan tambahan kontrak resmi.</p>
+<h3 id="lampiran-follow">follow</h3>
+<pre><code class="language-json">{"type":"follow","username":"@budi","ts":1797337187288}</code></pre>
+<h3 id="lampiran-gift">gift</h3>
+<pre><code class="language-json">{"type":"gift","username":"@budi","giftName":"Rose","count":1,"coins":1,"ts":1797337187288}</code></pre>
+<p><code>count</code> adalah jumlah gift. <code>coins</code> adalah total nilai koin untuk pengiriman itu. Jangan dikali count lagi.</p>
+<h3 id="lampiran-like">like</h3>
+<pre><code class="language-json">{"type":"like","username":"@ani","count":5,"ts":1797337187288}</code></pre>
+<p><code>count</code> adalah jumlah like pada gelombang tersebut, biasanya 1 sampai 5. Popup overlay bawaan menggabungkan like sampai ambang tertentu, tetapi event WebSocket tetap dikirim per gelombang.</p>
+<h3 id="lampiran-share">share</h3>
+<pre><code class="language-json">{"type":"share","username":"@ani","ts":1797337187288}</code></pre>
+<h3 id="lampiran-join">join</h3>
+<pre><code class="language-json">{"type":"join","username":"@dewi","ts":1797337187288}</code></pre>
+<h3 id="lampiran-comment">comment</h3>
+<pre><code class="language-json">{"type":"comment","username":"@e","message":"keren","ts":1797337187288}</code></pre>
+<p><code>message</code> adalah teks bebas penonton. Filter komentar di Alert pack hanya memengaruhi popup overlay; event <code>comment</code> tetap dikirim ke WebSocket walaupun tidak lolos filter.</p>
+<h3 id="lampiran-room">room</h3>
+<pre><code class="language-json">{"type":"room","count":120,"ts":1797337187288}</code></pre>
+<h3 id="lampiran-status">status</h3>
+<pre><code class="language-json">{"type":"status","state":"connected","message":"..."}</code></pre>
+<p>Beberapa versi juga mengirim event internal bertipe <code>server</code> dengan <code>state</code> bernilai <code>ready</code> atau <code>stopped</code>. Halaman yang baik mengabaikan tipe yang tidak dikenal tanpa error.</p>
+<h3 id="lampiran-tabel-ringkas-field">Tabel ringkas field</h3>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Tipe</th><th style="text-align:left">Field utama menurut naskah</th><th style="text-align:left">Field opsional</th></tr></thead><tbody><tr><td style="text-align:left"><code>follow</code></td><td style="text-align:left"><code>type</code>, <code>username</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>gift</code></td><td style="text-align:left"><code>type</code>, <code>username</code>, <code>giftName</code>, <code>count</code>, <code>coins</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>like</code></td><td style="text-align:left"><code>type</code>, <code>username</code>, <code>count</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>share</code></td><td style="text-align:left"><code>type</code>, <code>username</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>join</code></td><td style="text-align:left"><code>type</code>, <code>username</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>comment</code></td><td style="text-align:left"><code>type</code>, <code>username</code>, <code>message</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>room</code></td><td style="text-align:left"><code>type</code>, <code>count</code></td><td style="text-align:left"><code>ts</code></td></tr><tr><td style="text-align:left"><code>status</code></td><td style="text-align:left"><code>type</code>, <code>state</code></td><td style="text-align:left"><code>message</code></td></tr></tbody></table></div>
+<h2 id="lampiran-c-mengirim-event-palsu">C. Mengirim event palsu</h2>
+<p>Klien boleh mengirim perintah berikut ke WebSocket:</p>
+<pre><code class="language-json">{"action":"test","type":"follow"}
+{"action":"test","type":"gift"}
+{"action":"test","type":"like"}
+{"action":"test","type":"share"}
+{"action":"test","type":"join"}
+{"action":"test","type":"comment"}
+{"action":"test","type":"room"}
+{"action":"test","type":"comment","message":"teks bebas"}</code></pre>
+<p>Tanpa <code>message</code>, halaman tes memakai contoh komentar bawaan. Perintah <code>test</code> didukung saat <code>LinkTok</code> berjalan dengan mode simulasi maupun mode biasa.</p>
+<h2 id="lampiran-d-template-reset-chat">D. Template reset chat</h2>
+<p>Gunakan saat chat panjang atau AI lupa konteks. Salin kontrak kanonis Bab 3.2 tanpa menyingkat field, lalu brief terakhir. Jangan membuat salinan kontrak kedua yang berbeda.</p>
+<pre class="prompt"><code class="language-text">RESET PROYEK
+[tempel System Contract 3.2 utuh, mode REVIEW/IMPLEMENT]
+[tempel Scene Brief terakhir dan semua Acceptance Test]
+Versi HTML terakhir yang stabil: [...]
+Tes yang sudah saya jalankan dan hasilnya: [...]
+Gejala/ID tes yang gagal: [...]
+Perubahan yang saya minta: [...]
+[tempel HTML terakhir]
+Pertahankan perilaku dan tes lain. Catat asumsi dan perubahan.
+Berikan kode utuh jika IMPLEMENT. Jangan klaim pengujian runtime
+yang tidak dilakukan.</code></pre>
+<h2 id="lampiran-e-contekan-kartu-halaman-scene">E. Contekan kartu Halaman scene</h2>
+<p>Kartu <strong>Halaman scene</strong> di layar utama <code>LinkTok</code> menggantikan server lokal terpisah:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Tombol</th><th style="text-align:left">Fungsi</th></tr></thead><tbody><tr><td style="text-align:left"><strong>Pilih HTML</strong></td><td style="text-align:left">Menyalin satu file HTML (maks 5 MB) ke penyimpanan aplikasi; nama asli file menjadi nama tampilan</td></tr><tr><td style="text-align:left"><strong>Editor scene</strong></td><td style="text-align:left">Menyunting semua file scene di dalam <code>LinkTok</code> (lihat di bawah)</td></tr><tr><td style="text-align:left"><strong>Buka halaman scene</strong></td><td style="text-align:left">Membuka <code>http://127.0.0.1:&lt;port&gt;/scene/</code> di browser</td></tr><tr><td style="text-align:left"><strong>Hapus file scene</strong></td><td style="text-align:left">Menghapus HTML; <code>/scene/</code> kembali 404 sampai ada file baru</td></tr><tr><td style="text-align:left"><strong>Tambah aset</strong></td><td style="text-align:left">Memilih beberapa file pendamping sekaligus (CSS, JS, gambar, suara)</td></tr><tr><td style="text-align:left"><strong>Impor folder</strong></td><td style="text-align:left">Menyalin satu folder beserta subfoldernya; <code>index.html</code> di akar folder diabaikan</td></tr><tr><td style="text-align:left"><strong>Hapus semua aset</strong></td><td style="text-align:left">Mengosongkan aset pendamping tanpa menyentuh HTML</td></tr></tbody></table></div>
+<p>Di dalam <strong>Editor scene</strong>:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Aksi</th><th style="text-align:left">Fungsi</th></tr></thead><tbody><tr><td style="text-align:left">Strip tab file</td><td style="text-align:left">Berpindah file; suntingan tersimpan otomatis saat pindah tab</td></tr><tr><td style="text-align:left"><strong>Simpan</strong> (ikon atas)</td><td style="text-align:left">Menyimpan file yang sedang dibuka</td></tr><tr><td style="text-align:left"><strong>Buat file baru</strong></td><td style="text-align:left">Nama boleh bersubfolder, mis. <code>css/style.css</code></td></tr><tr><td style="text-align:left"><strong>Impor file dari HP</strong></td><td style="text-align:left">Menyalin satu file dari pemilih dokumen ke folder scene</td></tr><tr><td style="text-align:left"><strong>Ganti nama file</strong></td><td style="text-align:left">Untuk HTML utama hanya mengubah nama tampilan; file lain memakai nama/path baru</td></tr><tr><td style="text-align:left"><strong>Jadikan halaman utama</strong></td><td style="text-align:left">Untuk <code>.html</code>/<code>.htm</code> selain <code>index.html</code>: isinya pindah ke <code>index.html</code>, nama aslinya jadi nama tampilan, file sumber dihapus</td></tr><tr><td style="text-align:left"><strong>Hapus file</strong></td><td style="text-align:left">Menghapus file pendamping; HTML utama dilindungi</td></tr><tr><td style="text-align:left"><strong>Buka halaman scene</strong></td><td style="text-align:left">Menyimpan lalu membuka <code>/scene/</code> di browser (server harus aktif)</td></tr><tr><td style="text-align:left"><strong>Lisensi editor</strong></td><td style="text-align:left">Menampilkan atribusi dan teks lisensi Sora Editor (LGPL-2.1) &amp; Monarch (Apache-2.0)</td></tr></tbody></table></div>
+<ul><li>File HTML utama disimpan fisik sebagai <code>index.html</code>, tetapi nama aslinya (mis. <code>gemini-code-….html</code>) tetap ditampilkan di kartu, tab, dan header editor.</li><li>File biner, UTF-8 tidak valid, atau lebih dari 5 MB ditolak dengan pesan error.</li><li>Halaman dan aset hanya tersedia saat service berjalan dalam mode <strong>WebSocket</strong> atau <strong>Keduanya</strong>.</li><li>Path aset ditulis relatif dari <code>index.html</code>, misalnya <code>style.css</code> atau <code>assets/sprite.png</code>.</li><li>Berkas HTML/CSS/JS/JSON dikirim tanpa cache (<code>no-store</code>), jadi suntingan langsung terlihat setelah muat ulang.</li><li>Berkas yang mencoba keluar dari folder scene (<code>../</code>, <code>%2e%2e</code>, path absolut) ditolak dengan kode 403.</li></ul>
+<h2 id="lampiran-f-contekan-pemeriksaan-cepat">F. Contekan pemeriksaan cepat</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Pertanyaan</th><th style="text-align:left">Jawaban cepat</th></tr></thead><tbody><tr><td style="text-align:left">Kenapa server tidak terbuka?</td><td style="text-align:left">Mode mungkin masih <strong>Overlay</strong>. Ganti ke <strong>WebSocket</strong> atau <strong>Keduanya</strong>, hentikan dulu service-nya.</td></tr><tr><td style="text-align:left">Kenapa <code>/scene/</code> 404?</td><td style="text-align:left">Belum ada HTML utama. Buat file di <strong>Editor scene</strong>, atau tekan <strong>Pilih HTML</strong> di kartu Halaman scene.</td></tr><tr><td style="text-align:left">Kenapa CSS atau gambar tidak muncul?</td><td style="text-align:left">Path aset diawali <code>/</code> atau file belum ditambahkan lewat <strong>Editor scene</strong>, <strong>Tambah aset</strong>, atau <strong>Impor folder</strong>.</td></tr><tr><td style="text-align:left">Kenapa nama file di kartu bukan <code>index.html</code>?</td><td style="text-align:left">Itu nama asli file dari chatbot; <code>LinkTok</code> menyimpan file utama secara fisik sebagai <code>index.html</code> tetapi mempertahankan nama aslinya untuk tampilan.</td></tr><tr><td style="text-align:left">Kenapa port bukan 8080?</td><td style="text-align:left">Port 8080 sedang dipakai. Pakai alamat di kartu Server event dan utamakan port URL, lalu fallback 8080–8089.</td></tr><tr><td style="text-align:left">Kenapa event masuk di halaman tes tapi tidak di halaman saya?</td><td style="text-align:left">Periksa nama field dan tipe event. Mulai chat baru dengan Master Prompt bila perlu.</td></tr><tr><td style="text-align:left">Kenapa suara tidak berbunyi?</td><td style="text-align:left">Browser butuh satu sentuhan pengguna sebelum memutar audio. Tambahkan tombol aktifkan suara.</td></tr><tr><td style="text-align:left">Kenapa halaman lambat?</td><td style="text-align:left">Terlalu banyak elemen atau animasi. Batasi jumlah reaksi dan bersihkan elemen lama.</td></tr><tr><td style="text-align:left">Apakah perlu API key?</td><td style="text-align:left">Tidak. Halaman scene hanya bicara dengan WebSocket lokal. API key hanya relevan untuk sumber TikTok di dalam <code>LinkTok</code>.</td></tr></tbody></table></div>
+<h2 id="lampiran-g-istilah">G. Istilah</h2>
+<ul><li><strong>Event</strong> — satu pesan JSON dari <code>LinkTok</code>, misalnya satu komentar.</li><li><strong>Payload</strong> — isi event, misalnya <code>username</code> dan <code>message</code>.</li><li><strong>WebSocket</strong> — saluran dua arah yang tetap terbuka antara <code>LinkTok</code> dan halaman.</li><li><strong>Loopback</strong> — alamat <code>127.0.0.1</code> yang hanya bisa diakses dari HP yang sama.</li><li><strong>Mode simulasi</strong> — event palsu dari <code>LinkTok</code> untuk pengujian tanpa TikTok.</li><li><strong>Halaman scene</strong> — fitur <code>LinkTok</code> yang menyajikan satu file HTML milikmu (dan aset pendampingnya) di <code>http://127.0.0.1:&lt;port&gt;/scene/</code>.</li><li><strong>Editor scene</strong> — editor kode bawaan <code>LinkTok</code> (Sora Editor + Monarch) untuk membuat, mengimpor, mengganti nama, menghapus, dan menyimpan file scene, termasuk menjadikan file HTML lain sebagai halaman utama.</li><li><strong>Alert pack</strong> — pengaturan popup bawaan <code>LinkTok</code> (ikon, judul, posisi, ukuran, suara).</li><li><strong>System Contract</strong> — kontrak teknis tetap di Bab 3.2.</li><li><strong>Scene Brief</strong> — spesifikasi kreatif dan perilaku dari Bab 2.4.</li><li><strong>State</strong> — kondisi aktif panggung, misalnya QUESTION atau RESULT.</li><li><strong>Acceptance Test</strong> — input terkontrol dan hasil yang diperiksa di HP.</li><li><strong>Fixture</strong> — contoh event lokal untuk pengujian.</li></ul>
+<h2 id="lampiran-h-fixture-untuk-simulator-lokal">H. Fixture untuk simulator lokal</h2>
+<p>Salin satu baris JSON ke input debug. Setiap baris berdiri sendiri, bukan satu array. Angka di sini contoh tes (termasuk input rusak), bukan batas APK.</p>
+<pre><code class="language-json">{"type":"comment","username":"@uji","message":"#hujan"}
+{"type":"gift","username":"@uji","giftName":"Contoh","count":3,"coins":12}
+{"type":"like","username":"@uji","count":5}
+{"type":"follow","username":"@uji"}
+{"type":"share","username":"@uji"}
+{"type":"join","username":"@uji"}
+{"type":"room","count":0}
+{"type":"status","state":"connected","message":"simulasi"}
+{"type":"comment","username":"@uji","message":"   "}
+{"type":"comment","username":"@uji","message":"&lt;b&gt;tes&lt;/b&gt;"}
+{"type":"gift","username":"@uji","giftName":"Contoh","count":1,"coins":0}
+{"type":"like","username":"@uji","count":-1}
+{"type":"room","count":"120"}
+{"type":"future"}
+null</code></pre>
+<p>Input sengaja rusak (bukan JSON): <code>{oops</code>. Harus ditolak parser tanpa crash. Untuk tes yang butuh waktu, label, atau state tertentu, urutkan fixture dengan reset dan jeda sesuai brief. Simulasi tidak membuktikan integrasi transport; gunakan Bab 4.3 dan 4.5.</p>
+<h2 id="lampiran-i-contekan-anti-slop">I. Contekan anti-slop</h2>
+<p>Jangan memakai kata berikut sebagai satu-satunya spesifikasi:</p>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">Kata</th><th style="text-align:left">Tambahkan</th></tr></thead><tbody><tr><td style="text-align:left">modern / elegan</td><td style="text-align:left">metafora, palet, tipografi, komposisi</td></tr><tr><td style="text-align:left">keren / seru</td><td style="text-align:left">reaksi terukur dan alasan mengulang</td></tr><tr><td style="text-align:left">ringan / responsif</td><td style="text-align:left">batas objek, antrean, ukuran layar dan tes burst</td></tr><tr><td style="text-align:left">smooth</td><td style="text-align:left">durasi, easing, reduced motion</td></tr><tr><td style="text-align:left">seperti profesional</td><td style="text-align:left">objek utama dan state, tanpa meniru aset pihak lain</td></tr></tbody></table></div>
+<p>Sebelum generate: isi seluruh delapan event, sepi, ramai, konflik, moderasi dan tes. Sebelum live: uji nyata, jangan percaya centang otomatis.</p>
+</div>
+</section>
+<section class="chapter" id="bagian-8">
+<header class="chapter-head">
+<p class="eyebrow"></p>
+<h1>Catatan perubahan — Edisi revisi LinkTok</h1>
+</header>
+<div class="chapter-body">
+<p>Versi terpisah dari delapan Markdown asli. Naskah sumber tidak ditimpa.</p>
+<h2 id="bagian-8-revisi-terbaru-editor-scene">Revisi terbaru — Editor scene</h2>
+<ul><li><code>LinkTok</code> kini punya <strong>Editor scene</strong> bawaan (Sora Editor + Monarch) untuk membuat/menyunting HTML, CSS, JS, mengganti nama, mengimpor file, menghapus file pendamping, dan menjadikan file <code>.html</code>/<code>.htm</code> lain sebagai halaman utama.</li><li>File HTML utama boleh berasal dari chatbot dengan nama selain <code>index.html</code>; <code>LinkTok</code> menyimpan fisiknya sebagai <code>index.html</code> tetapi tetap menampilkan nama aslinya.</li><li>Naskah diperbarui di <code>00-pembuka.md</code>, <code>01-cara-kerja.md</code>, <code>03-prompt.md</code>, <code>04-rakit-uji.md</code>, <code>05-debugging.md</code>, <code>07-lampiran.md</code>, dan <code>outline.md</code>. Editor HP eksternal (Acode/Spck) tetap disebut sebagai alternatif opsional.</li></ul>
+<h2 id="bagian-8-ringkasan-per-file">Ringkasan per file</h2>
+<div class="table-wrap"><table><thead><tr><th style="text-align:left">File</th><th style="text-align:left">Perubahan utama</th></tr></thead><tbody><tr><td style="text-align:left">00-pembuka.md</td><td style="text-align:left">Tujuan pembelajaran dan dua jalur: cepat atau merancang sendiri.</td></tr><tr><td style="text-align:left">01-cara-kerja.md</td><td style="text-align:left">Status transport vs TikTok, prioritas port, timestamp opsional sesuai contoh.</td></tr><tr><td style="text-align:left">02-ide.md</td><td style="text-align:left">Scene Brief, Visual Direction, mekanik, state, prioritas, moderasi, tes.</td></tr><tr><td style="text-align:left">03-prompt.md</td><td style="text-align:left">System Contract kanonis, validasi defensif, struktur kode, jalur review dan implementasi, anti-slop, Ruang Hujan lengkap.</td></tr><tr><td style="text-align:left">04-rakit-uji.md</td><td style="text-align:left">Simulator lokal HP-only, fixture, stress test, acceptance test, reconnect nyata; hapus ketergantungan Node.js.</td></tr><tr><td style="text-align:left">05-debugging.md</td><td style="text-align:left">Diagnosis berbasis ID tes, versi, kontrak, perubahan minimal, regresi dan polish.</td></tr><tr><td style="text-align:left">06-blueprint.md</td><td style="text-align:left">Empat brief siap tempel; masing-masing 8 tipe event dan 10 tes, visual dan state berbeda.</td></tr><tr><td style="text-align:left">07-lampiran.md</td><td style="text-align:left">Reset merujuk kontrak kanonis, fixture JSON, contekan anti-slop dan arti istilah.</td></tr></tbody></table></div>
+<h2 id="bagian-8-keputusan-desain-dalam-revisi">Keputusan desain dalam revisi</h2>
+<ul><li>Anggaran contoh 30 komentar/detik, 200 identitas, 40 partikel, timeout percobaan port 2 detik, format CONFIG dan target 250 KB adalah kebijakan aplikasi usulan. Bukan limit/fitur resmi LinkTok. Batas impor 5 MB berasal dari naskah awal.</li><li>WebSocket memakai port URL scene terlebih dahulu, lalu port terakhir berhasil dan fallback 8080–8089; satu koneksi dan satu timer. Status TikTok dipisahkan dari transport. Reconnect tidak diasumsikan memiliki replay.</li><li>Gift dihitung dari <code>coins</code> total sebagaimana Lampiran asli, tidak dikali <code>count</code>.</li><li>Kuis tidak memberikan hak menjawab ulang karena gift; gift hanya apresiasi visual, sehingga mekanik kuis tetap adil. Tarik tambang memakai rumus eksplisit, Monster memiliki serangan berkala dan kondisi kalah yang sebelumnya belum lengkap.</li><li>Papan apresiasi memiliki label peserta anonim dan moderasi nama. Ruang Hujan memerlukan persetujuan host untuk teks bebas; kandidat tidak tampil otomatis. Panel moderasi dapat terlihat pada screen share ketika dibuka.</li><li>Studi kasus lama tetap sebagai pembahasan; blueprint diarahkan pada desain orisinal, tanpa aset pihak lain.</li><li>HTML memakai layout responsif, warna teal dan tipografi sistem; PDF A4 dengan tabel, kotak prompt monospaced, nomor halaman, dan daftar isi bertaut. Tidak ada template render lama dalam delapan sumber, sehingga tampilan edisi ini didesain ulang secara mandiri.</li></ul>
+<h2 id="bagian-8-verifikasi-yang-dilakukan">Verifikasi yang dilakukan</h2>
+<ul><li>Delapan Markdown tersedia dan telah direvisi; tidak ada rujukan lama “spesifikasi satu paragraf” dalam naskah final.</li><li>HTML berisi delapan bagian; 7 tautan daftar isi internal valid, tidak ada ID duplikat.</li><li>PDF dapat dibuka dan diekstrak dengan PyMuPDF: 31 halaman, 7 tautan daftar isi internal, tidak ada blok teks di luar batas halaman. Semua baris blok kode/prompt yang panjangnya lebih dari 15 karakter alfanumerik ditemukan dalam ekstraksi PDF setelah normalisasi karakter/spasi.</li><li>Pemeriksaan visual sampel PDF: halaman 1, 11, 21, 31; tata letak judul, tabel, kode dan footer terbaca.</li><li>15 fixture JSON di Lampiran H dapat diparse (input rusak <code>{oops</code> sengaja bukan JSON). Empat blueprint masing-masing memuat T01–T10, dan contoh Ruang Hujan juga memiliki 10 tes.</li><li>HTML dibentuk dari Markdown melalui Pandoc; PDF dari HTML melalui ReportLab. Mesin Chromium lokal tidak tersedia secara fungsional dan XeLaTeX gagal memuat format, sehingga PDF dirender dengan ReportLab dan HTML diperiksa secara struktural, bukan melalui viewport browser live.</li></ul>
+<h2 id="bagian-8-batasan-pengujian">Batasan pengujian</h2>
+<p>Belum ada pengujian APK LinkTok, TikTok Live, browser Android, kode hasil chatbot gratis, port bentrok nyata, performa 100 event/detik, atau safe zone pada perangkat nyata. Tidak ada klaim bahwa aplikasi hasil prompt telah lulus acceptance test. Kontrak LinkTok mengikuti naskah yang diberikan dan perlu dicocokkan dengan APK sebelum publikasi. Tidak ada benchmark kualitas hasil chatbot atau bukti bahwa AI slop hilang sepenuhnya. Angka yang belum diuji adalah target rancangan.</p>
+<p>Untuk pembaca, gunakan Bab 4 untuk mengisi hasil uji nyata (Lulus/Gagal/Belum diuji). Uji ulang setiap perubahan kode.</p>
+</div>
+</section>
+<footer class="colophon">
+    <p><strong>Bikin Aplikasi Live TikTok Interaktif dengan Chatbot AI Gratis</strong><br>
+    Edisi revisi — rancang panggung, buat brief, rakit kode, dan uji di HP</p>
+    <p>Disusun untuk streamer dan pembuat konten yang ingin bereksperimen dengan event TikTok Live di HP yang sama.</p>
+</footer>
+</main>
+
+<script>
+(function () {
+    var bar = document.getElementById("progressBar");
+    if (!bar) return;
+    function update() {
+        var root = document.documentElement;
+        var max = root.scrollHeight - root.clientHeight;
+        var ratio = max > 0 ? root.scrollTop / max : 0;
+        bar.style.width = (Math.max(0, Math.min(1, ratio)) * 100).toFixed(1) + "%";
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+})();
+</script>
+</body>
+</html>

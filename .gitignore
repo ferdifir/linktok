@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+.idea/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+app/libs/engine.aar
+app/libs/engine-sources.jar
+
+.kotlin/

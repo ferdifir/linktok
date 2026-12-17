@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinkTok — halaman tes event</title>
+<style>
+  :root {
+    --bg: #0B0B0F;
+    --surface: #14141B;
+    --surface2: #1C1C25;
+    --outline: #2A2A36;
+    --text: #F2F2F6;
+    --dim: #9A9AAB;
+    --faint: #6C6C7E;
+    --accent: #FE2C55;
+    --ok: #3DDC97;
+    --warn: #FFC857;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 20px 18px 40px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+  h1 { font-size: 20px; margin: 0; letter-spacing: -0.01em; }
+  .sub { color: var(--dim); font-size: 13px; margin: 2px 0 0; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.02em;
+    background: var(--surface2); color: var(--dim);
+  }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; }
+  .pill.on { background: #123326; color: var(--ok); }
+  .pill.on i { background: var(--ok); }
+  .pill.off { background: #3A1521; color: var(--accent); }
+  .pill.off i { background: var(--accent); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--outline);
+    border-radius: 18px;
+    padding: 16px;
+    margin-top: 16px;
+  }
+  .label { color: var(--dim); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin: 0 0 8px; }
+  code.url {
+    display: block; background: var(--surface2); border: 1px solid var(--outline);
+    border-radius: 10px; padding: 10px 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+    color: var(--text); word-break: break-all; user-select: all;
+  }
+  .note { color: var(--faint); font-size: 12.5px; margin: 8px 0 0; }
+  .field { display: block; margin-bottom: 10px; }
+  .field span { display: block; color: var(--dim); font-size: 12.5px; margin-bottom: 5px; }
+  .field input {
+    width: 100%; box-sizing: border-box; background: var(--surface2); color: var(--text);
+    border: 1px solid var(--outline); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 14px;
+  }
+  .btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+  button {
+    appearance: none; border: 1px solid var(--outline); border-radius: 12px;
+    background: var(--surface2); color: var(--text);
+    font: inherit; font-size: 13.5px; font-weight: 600;
+    padding: 11px 10px; cursor: pointer;
+  }
+  button:active { background: #252533; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; }
+  .log li {
+    background: var(--surface2); border: 1px solid var(--outline); border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .row { display: flex; align-items: baseline; gap: 8px; }
+  .type { font-weight: 700; font-size: 13px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; flex: 1; }
+  .time { color: var(--faint); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .detail { margin: 2px 0 0; font-size: 14px; }
+  .raw { margin: 6px 0 0; color: var(--faint); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-all; }
+  .empty { color: var(--faint); font-size: 13px; text-align: center; padding: 18px 8px; }
+  .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .kind { font-size: 11.5px; padding: 3px 8px; border-radius: 999px; background: var(--surface2); color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>LinkTok</h1>
+      <p class="sub">Halaman tes event live</p>
+    </div>
+    <span id="pill" class="pill off"><i></i><span id="pillText">Menyambung…</span></span>
+  </header>
+
+  <div class="card">
+    <p class="label">Alamat WebSocket</p>
+    <code id="url" class="url">—</code>
+    <p class="note">Aplikasi web lain tinggal menyambung ke alamat ini untuk menerima event yang sama. Halaman ini sendiri memakai koneksi itu.</p>
+  </div>
+
+  <div class="card">
+    <p class="label">Kirim event palsu</p>
+    <label class="field">
+      <span>Teks untuk tombol Komentar (opsional)</span>
+      <input id="comment-text" type="text" maxlength="200" placeholder="keren banget!">
+    </label>
+    <div class="btns">
+      <button data-fake="follow">Follow</button>
+      <button data-fake="gift">Gift Rose</button>
+      <button data-fake="like">Like ×5</button>
+      <button data-fake="share">Share</button>
+      <button data-fake="join">Join</button>
+      <button data-fake="comment">Komentar</button>
+      <button data-fake="room">Jumlah penonton</button>
+    </div>
+    <p class="note">Event juga muncul sebagai popup overlay kalau jenisnya aktif di Alert pack. Tidak perlu live TikTok untuk mencoba.</p>
+  </div>
+
+  <div class="card">
+    <p class="label">Event masuk</p>
+    <ul id="log" class="log"><li class="empty">Belum ada event. Tekan salah satu tombol di atas.</li></ul>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ws = null;
+  var retry = null;
+  var log = document.getElementById('log');
+  var pill = document.getElementById('pill');
+  var pillText = document.getElementById('pillText');
+  var urlBox = document.getElementById('url');
+  var fakeButtons = Array.prototype.slice.call(document.querySelectorAll('[data-fake]'));
+  var commentText = document.getElementById('comment-text');
+  var MAX_ROWS = 60;
+  var LABELS = {
+    follow: 'Follow', gift: 'Gift', like: 'Like', share: 'Share', join: 'Join',
+    comment: 'Komentar', room: 'Penonton', status: 'Status', error: 'Error'
+  };
+
+  function setPill(state, text) {
+    pill.className = 'pill ' + state;
+    pillText.textContent = text;
+  }
+
+  function setFakeEnabled(on) {
+    fakeButtons.forEach(function (b) { b.disabled = !on; });
+  }
+
+  function connect() {
+    var proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
+    var url = proto + location.host + '/live';
+    urlBox.textContent = url;
+    setFakeEnabled(false);
+    try {
+      ws = new WebSocket(url);
+    } catch (e) {
+      scheduleRetry();
+      return;
+    }
+    ws.onopen = function () {
+      setPill('on', 'Tersambung');
+      setFakeEnabled(true);
+    };
+    ws.onclose = function () {
+      ws = null;
+      setPill('off', 'Terputus');
+      setFakeEnabled(false);
+      scheduleRetry();
+    };
+    ws.onerror = function () {
+      setPill('off', 'Terputus');
+    };
+    ws.onmessage = function (ev) {
+      try {
+        var data = JSON.parse(ev.data);
+        addRow(data, ev.data);
+      } catch (e) {
+        // bukan JSON — abaikan
+      }
+    };
+  }
+
+  function scheduleRetry() {
+    if (retry) return;
+    retry = setTimeout(function () {
+      retry = null;
+      connect();
+    }, 1500);
+  }
+
+  function detailOf(d) {
+    var who = d.username || '';
+    switch (d.type) {
+      case 'follow': return who + ' mulai follow';
+      case 'gift': return who + ' mengirim ' + (d.giftName || 'gift') +
+        (d.count > 1 ? ' ×' + d.count : '') + (d.coins ? ' (' + d.coins + ' koin)' : '');
+      case 'like': return who + ' menyukai live' + (d.count ? ' (+' + d.count + ')' : '');
+      case 'share': return who + ' membagikan live';
+      case 'join': return who + ' bergabung';
+      case 'comment': return who + ': ' + (d.message || '');
+      case 'room': return (d.count || 0) + ' penonton';
+      case 'status': return (d.state || '') + (d.message ? ' — ' + d.message : '');
+      default: return who || (d.message || '');
+    }
+  }
+
+  function addRow(d, raw) {
+    var empty = log.querySelector('.empty');
+    if (empty) empty.remove();
+    while (log.children.length >= MAX_ROWS) log.removeChild(log.lastChild);
+
+    var li = document.createElement('li');
+    var row = document.createElement('div');
+    row.className = 'row';
+    var type = document.createElement('span');
+    type.className = 'type';
+    type.textContent = LABELS[d.type] || d.type || 'event';
+    var time = document.createElement('span');
+    time.className = 'time';
+    var when = d.ts ? new Date(d.ts) : new Date();
+    time.textContent = when.toLocaleTimeString('id-ID', { hour12: false });
+    row.appendChild(type);
+    row.appendChild(time);
+    li.appendChild(row);
+
+    var detail = document.createElement('p');
+    detail.className = 'detail';
+    detail.textContent = detailOf(d);
+    li.appendChild(detail);
+
+    var pre = document.createElement('p');
+    pre.className = 'raw';
+    pre.textContent = raw;
+    li.appendChild(pre);
+
+    log.insertBefore(li, log.firstChild);
+  }
+
+  fakeButtons.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!ws || ws.readyState !== 1) return;
+      var type = b.getAttribute('data-fake');
+      var payload = { action: 'test', type: type };
+      if (type === 'comment' && commentText.value.trim()) payload.message = commentText.value.trim();
+      ws.send(JSON.stringify(payload));
+    });
+  });
+
+  connect();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+      Tema Material 3 gelap. Warna aksen TikTok dipakai hemat: hanya tombol
+      utama, indikator aktif, dan status penting. Permukaan memakai tangga
+      terang (bg < surface < surface_2) karena bayangan tidak terbaca di gelap.
+    -->
+    <style name="Theme.LiveOverlay" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/accent_strong</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_container</item>
+        <item name="colorOnPrimaryContainer">@color/accent_soft</item>
+        <item name="colorSecondary">@color/text_dim</item>
+        <item name="colorOnSecondary">@color/bg</item>
+        <item name="colorSecondaryContainer">@color/surface_2</item>
+        <item name="colorOnSecondaryContainer">@color/text</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/text</item>
+        <item name="colorSurfaceVariant">@color/surface_2</item>
+        <item name="colorOnSurfaceVariant">@color/text_dim</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorOutlineVariant">@color/outline</item>
+        <item name="android:colorBackground">@color/bg</item>
+        <item name="colorOnBackground">@color/text</item>
+        <item name="colorError">@color/accent</item>
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+
+    <!-- Kartu: permukaan lebih terang + garis tipis, tanpa bayangan. -->
+    <style name="Widget.Linktok.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">20dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Label grup di atas kartu. Kalimat biasa (bukan kapital) supaya tenang dibaca. -->
+    <style name="TextAppearance.Linktok.Section" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.Linktok.RowTitle" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="TextAppearance.Linktok.RowSub" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textColor">@color/text_dim</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Aksi utama layar: satu-satunya tombol terisi aksen. -->
+    <style name="Widget.Linktok.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/on_accent</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="backgroundTint">@color/accent_strong</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">8dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/on_accent</item>
+    </style>
+
+    <!-- Aksi pendukung: garis tipis, isian permukaan, sudut lebih kecil dari kartu. -->
+    <style name="Widget.Linktok.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/btn_secondary_text</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="backgroundTint">@color/surface_2</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="rippleColor">@color/outline</item>
+    </style>
+
+    <!-- Aksi tersier tanpa kotak (mis. "Kelola aset"). -->
+    <style name="Widget.Linktok.Button.Quiet" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/btn_quiet_text</item>
+        <item name="rippleColor">@color/outline</item>
+    </style>
+
+    <!-- Aksi tersier yang menghapus: warna aksen lembut, bukan merah menyala. -->
+    <style name="Widget.Linktok.Button.QuietDanger" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/btn_danger_text</item>
+        <item name="rippleColor">@color/accent_container</item>
+    </style>
+
+    <!--
+      Tombol pilihan (segmented control: mode, posisi, nada alert).
+      Yang terpilih terisi aksen supaya jelas mana yang aktif.
+    -->
+    <style name="Widget.Linktok.ToggleButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_height">44dp</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/toggle_text</item>
+        <item name="android:textSize">13sp</item>
+        <item name="backgroundTint">@color/toggle_bg</item>
+        <item name="strokeColor">@color/toggle_stroke</item>
+    </style>
+
+    <!-- Slider ramping: tanpa tick & titik ujung, track tipis, handle ramping. -->
+    <style name="Widget.Linktok.Slider" parent="Widget.Material3.Slider">
+        <item name="tickVisible">false</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackHeight">8dp</item>
+        <item name="thumbWidth">4dp</item>
+        <item name="thumbHeight">26dp</item>
+        <item name="thumbColor">@color/accent</item>
+        <item name="trackColorActive">@color/accent</item>
+        <item name="trackColorInactive">@color/surface_2</item>
+        <item name="haloColor">@color/accent</item>
+        <item name="labelBehavior">gone</item>
+    </style>
+
+</resources>
