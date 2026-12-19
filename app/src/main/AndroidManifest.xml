@@ -21,6 +21,7 @@
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.LiveOverlay">
 
@@ -42,6 +43,16 @@
             android:name=".SceneEditorActivity"
             android:exported="false"
             android:label="@string/editor_title"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Viewer scene in-app (additional; browser tetap tersedia).
+             Portrait lock mencegah WebView reload saat HP diputar. -->
+        <activity
+            android:name=".SceneWebViewActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode"
+            android:exported="false"
+            android:label="@string/webview_title"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustResize" />
 
         <service

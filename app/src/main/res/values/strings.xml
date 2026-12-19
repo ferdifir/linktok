@@ -67,6 +67,10 @@
     <string name="scene_pick">Pilih HTML</string>
     <string name="scene_replace">Ganti HTML</string>
     <string name="scene_open">Buka halaman scene</string>
+    <string name="scene_open_webview">Buka di WebView</string>
+    <string name="webview_title">Scene (WebView)</string>
+    <string name="webview_error_default">Halaman scene gagal dimuat.</string>
+    <string name="webview_retry">Muat ulang</string>
     <string name="scene_manage">Kelola aset</string>
     <string name="scene_manage_done">Selesai</string>
     <string name="scene_remove">Hapus halaman scene</string>
@@ -100,6 +104,7 @@
     <string name="editor_set_main">Jadikan halaman utama</string>
     <string name="editor_delete">Hapus file</string>
     <string name="editor_open_page">Buka halaman scene</string>
+    <string name="editor_open_page_webview">Buka di WebView</string>
     <string name="editor_license">Lisensi editor</string>
     <string name="editor_license_title">Lisensi editor kode</string>
     <string name="editor_license_body">Editor kode di aplikasi ini memakai Sora Editor (Rosemoe) dengan lisensi GNU LGPL v2.1, serta Monarch / monarch-language-pack untuk pewarnaan sintaks (Apache 2.0). Library dipakai tanpa modifikasi. Kode sumber: github.com/Rosemoe/sora-editor dan github.com/dingyi222666/monarch-kt.</string>

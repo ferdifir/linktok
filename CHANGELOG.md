@@ -5,6 +5,30 @@ Semua perubahan penting pada aplikasi dicatat di sini.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Viewer scene WebView internal** sebagai opsi tambahan (tombol **Buka di
+  WebView** di kartu *Halaman scene* dan menu editor; tombol **Buka halaman
+  scene** ke browser tetap ada).
+  - `SceneWebViewActivity`: full-bleed portrait/immersive (cutout + system bar
+    tersembunyi, keep screen on), `javaScriptEnabled` + `domStorageEnabled`,
+    navigasi hanya ke `127.0.0.1`/`localhost` pada port server aktif, error
+    overlay + **Muat ulang**, layar error HTTP, dan penanganan
+    `onShowCustomView`/`onHideCustomView` untuk Fullscreen API.
+  - `network_security_config.xml`: cleartext hanya loopback (`127.0.0.1`,
+    `localhost`); host lain tetap HTTPS.
+  - Shim `speechSynthesis`/`SpeechSynthesisUtterance` (document-start via
+    `androidx.webkit:webkit:1.18.0`) di atas JS bridge `LinkTokTts` ke
+    `TextToSpeech` native, termasuk locale id-ID, rate/pitch, dan
+    `AudioAttributes` media; `TextToSpeech` tetap dimatikan saat activity
+    ditutup.
+  - Remote debugging WebView hanya aktif pada build `debuggable`.
+  - Verifikasi perangkat 2026-12-19 (TECNO LH6n, Android 14, WebView
+    `159.0.8154.107`): scene M3 tampil full-bleed; `localStorage` + WebSocket
+    `/live` tersambung; event uji `like` menaikkan agregat Suka 18 → 23; shim
+    `speechSynthesis` id-ID memanggil Google TTS native dan callback
+    `start`→`end` diterima (±3,2 dtk); Fullscreen API masuk
+    (`document.fullscreenElement = stage`), Back keluar fullscreen, Back kedua
+    kembali ke `MainActivity`; tanpa crash/FATAL. Detail dan batasan:
+    `docs/webview-device-test.md`.
 - **Editor scene bawaan** (tombol **Editor scene** di kartu *Halaman scene*):
   sunting HTML/JS/CSS langsung di `LinkTok` tanpa aplikasi editor lain.
   - Memakai **Sora Editor 0.24.6** + `language-monarch` dan
@@ -26,7 +50,8 @@ Semua perubahan penting pada aplikasi dicatat di sini.
     valid dan file > 5 MB ditolak dengan pesan yang jelas.
   - Menu **Buka halaman scene** menyimpan suntingan lalu membuka
     `http://127.0.0.1:<port>/scene/` (bila server aktif dan halaman utama
-    tersedia).
+    tersedia); menu **Buka di WebView** membuka halaman yang sama di viewer
+    internal.
 - **Pratinjau interaktif untuk posisi & ukuran overlay** di layar Alert pack:
   layar mini berbentuk sesuai orientasi perangkat; popup bisa **diseret
   (drag)** dengan satu jari dan **dicubit (pinch)** dua jari untuk skala

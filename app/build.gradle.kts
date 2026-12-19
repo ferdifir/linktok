@@ -37,6 +37,9 @@ kotlin {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
+    // WebView compat: document-start script untuk jembatan TTS (pengganti
+    // speechSynthesis yang tidak tersedia di Android WebView).
+    implementation("androidx.webkit:webkit:1.18.0")
 
     // Material 3: kartu, tombol ber-hierarki, switch, slider, text field.
     // Tema di values/themes.xml mengikuti palet gelap aplikasi.

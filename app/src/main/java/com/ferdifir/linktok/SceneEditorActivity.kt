@@ -442,6 +442,10 @@ class SceneEditorActivity : AppCompatActivity() {
     // -- aksi lain ----------------------------------------------------------
 
     private fun openScenePage() {
+        openScenePage(inAppWebView = false)
+    }
+
+    private fun openScenePage(inAppWebView: Boolean) {
         if (!EventServer.running) {
             Toast.makeText(this, R.string.editor_open_requires_server, Toast.LENGTH_SHORT).show()
             return
@@ -451,16 +455,20 @@ class SceneEditorActivity : AppCompatActivity() {
             return
         }
         if (dirty) {
-            saveCurrent { ok -> if (ok) launchScenePage() }
+            saveCurrent { ok -> if (ok) launchScenePage(inAppWebView) }
         } else {
-            launchScenePage()
+            launchScenePage(inAppWebView)
         }
     }
 
-    private fun launchScenePage() {
+    private fun launchScenePage(inAppWebView: Boolean) {
         if (gone()) return
         val port = EventServer.wsUrl.substringAfterLast(':').substringBefore("/")
-        val page = "http://127.0.0.1:$port/scene/"
+        val page = SceneWebViewActivity.sceneUrl(port)
+        if (inAppWebView) {
+            startActivity(SceneWebViewActivity.intentFor(this, page))
+            return
+        }
         runCatching {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
         }.onFailure {
@@ -498,7 +506,8 @@ class SceneEditorActivity : AppCompatActivity() {
         popup.menu.add(0, MENU_DELETE, 4, R.string.editor_delete).isEnabled =
             rel != null && rel != SceneStore.MAIN_FILE
         popup.menu.add(0, MENU_OPEN, 5, R.string.editor_open_page)
-        popup.menu.add(0, MENU_LICENSE, 6, R.string.editor_license)
+        popup.menu.add(0, MENU_OPEN_WEBVIEW, 6, R.string.editor_open_page_webview)
+        popup.menu.add(0, MENU_LICENSE, 7, R.string.editor_license)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENU_NEW -> promptNewFile()
@@ -507,6 +516,7 @@ class SceneEditorActivity : AppCompatActivity() {
                 MENU_SET_MAIN -> confirmSetMain()
                 MENU_DELETE -> confirmDelete()
                 MENU_OPEN -> openScenePage()
+                MENU_OPEN_WEBVIEW -> openScenePage(inAppWebView = true)
                 MENU_LICENSE -> showLicense()
             }
             true
@@ -617,5 +627,6 @@ class SceneEditorActivity : AppCompatActivity() {
         const val MENU_DELETE = 5
         const val MENU_OPEN = 6
         const val MENU_LICENSE = 7
+        const val MENU_OPEN_WEBVIEW = 8
     }
 }

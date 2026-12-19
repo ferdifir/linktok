@@ -35,6 +35,7 @@ APK
 | Server event lokal (`ws://127.0.0.1:8080/live`) | ✅ jalan (satu perangkat, tanpa LAN) |
 | Mode Overlay / WebSocket / Keduanya | ✅ jalan |
 | Halaman scene (HTML milik user di `/scene`) | ✅ jalan |
+| Buka scene di WebView internal (tambahan; browser tetap ada) | ✅ jalan (diuji TECNO LH6n, Android 14, WebView 159; WS + bridge TTS memanggil engine native; audible & capture TikTok belum diuji) |
 | Editor scene bawaan (Sora Editor + Monarch) | ✅ jalan |
 
 ## Build
@@ -147,6 +148,7 @@ app/src/main/java/com/ferdifir/linktok/
 ├─ SceneStore.kt          simpan HTML utama + aset scene (baca/tulis teks, impor, rename, set main)
 ├─ SceneEditorSupport.kt  inisialisasi tema & grammar Sora/Monarch untuk editor
 ├─ SceneEditorActivity.kt editor kode scene: tab file, autosave, impor, kelola file
+├─ SceneWebViewActivity.kt viewer scene in-app (WebView full-bleed + shim TTS native)
 └─ Alert.kt               model satu popup
 app/src/main/assets/
 ├─ test.html              halaman tes server event (dibuka di browser HP)
@@ -221,6 +223,31 @@ izin overlay.
       lisensi ada di menu **Lisensi editor**.
     - Menu **Buka halaman scene** menyimpan suntingan lalu membuka
       `http://127.0.0.1:<port>/scene/` (butuh server aktif dan HTML utama).
+    - Menu **Buka di WebView** menyimpan suntingan lalu membuka halaman yang
+      sama di viewer internal.
+  - **Buka di WebView** (tambahan, bukan pengganti browser). Tombol di kartu
+    *Halaman scene* (dan menu editor) membuka `http://127.0.0.1:<port>/scene/`
+    di `SceneWebViewActivity`:
+    - Full-bleed portrait/immersive (status & navigation bar disembunyikan,
+      menggambar sampai area cutout, layar tetap menyala), jadi cocok untuk
+      screen share TikTok “Entire screen”. Tombol **Fullscreen** halaman
+      ditangani lewat `WebChromeClient.onShowCustomView`/`onHideCustomView`.
+    - `javaScriptEnabled` + `domStorageEnabled` aktif; navigasi dibatasi hanya
+      ke `127.0.0.1`/`localhost` pada port server LinkTok. JavaScript dan DOM
+      storage tetap wajib diaktifkan karena default WebView mati.
+    - `network_security_config.xml` hanya mengizinkan cleartext ke loopback
+      (`127.0.0.1`, `localhost`) untuk HTTP/WS server lokal; host lain tetap
+      wajib HTTPS.
+    - `speechSynthesis` tidak tersedia di Android WebView, jadi
+      `SceneWebViewActivity` menyuntikkan shim `speechSynthesis` /
+      `SpeechSynthesisUtterance` sebelum skrip halaman (`androidx.webkit`
+      `addDocumentStartJavaScript`, fallback `onPageStarted`) yang memanggil
+      JS bridge `LinkTokTts` ke `TextToSpeech` native (bahasa id-ID, rate/pitch,
+      `AudioAttributes` `USAGE_MEDIA`/`CONTENT_TYPE_SPEECH`, antrean maks 8).
+    - Remote debugging WebView (`webview_devtools_remote_<pid>`) hanya aktif
+      di build yang `debuggable`; build rilis tidak membukanya.
+    - Tidak mengubah alur browser: tombol **Buka halaman scene** tetap membuka
+      Chrome/`ACTION_VIEW` seperti sebelumnya.
   - `/scene` tanpa slash di-redirect **301** ke `/scene/` supaya path relatif
     di-resolve ke folder scene, bukan ke akar server (RFC 3986 §5.2).
 - Klien boleh mengirim `{"action":"test","type":"follow"}` untuk memancing

@@ -74,6 +74,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sceneAssets: TextView
     private lateinit var btnScenePick: MaterialButton
     private lateinit var btnSceneOpen: MaterialButton
+    private lateinit var btnSceneWebView: MaterialButton
     private lateinit var btnSceneEditor: MaterialButton
     private lateinit var btnSceneManage: MaterialButton
     private lateinit var sceneAssetPanel: LinearLayout
@@ -134,6 +135,7 @@ class MainActivity : AppCompatActivity() {
         sceneAssets = findViewById(R.id.scene_assets)
         btnScenePick = findViewById(R.id.btn_scene_pick)
         btnSceneOpen = findViewById(R.id.btn_scene_open)
+        btnSceneWebView = findViewById(R.id.btn_scene_webview)
         btnSceneEditor = findViewById(R.id.btn_scene_editor)
         btnSceneManage = findViewById(R.id.btn_scene_manage)
         sceneAssetPanel = findViewById(R.id.scene_asset_panel)
@@ -180,6 +182,7 @@ class MainActivity : AppCompatActivity() {
         btnServerOpen.setOnClickListener { openTestPage() }
         btnScenePick.setOnClickListener { scenePicker.launch(arrayOf("*/*")) }
         btnSceneOpen.setOnClickListener { openScenePage() }
+        btnSceneWebView.setOnClickListener { openSceneWebView() }
         btnSceneEditor.setOnClickListener {
             startActivity(Intent(this, SceneEditorActivity::class.java))
         }
@@ -323,6 +326,8 @@ class MainActivity : AppCompatActivity() {
         btnScenePick.setText(if (hasFile) R.string.scene_replace else R.string.scene_pick)
         btnSceneOpen.visibility = if (hasFile) View.VISIBLE else View.GONE
         btnSceneOpen.isEnabled = EventServer.running && hasFile
+        btnSceneWebView.visibility = if (hasFile) View.VISIBLE else View.GONE
+        btnSceneWebView.isEnabled = EventServer.running && hasFile
         btnSceneManage.visibility = if (hasFile) View.VISIBLE else View.GONE
         btnSceneRemove.visibility = if (hasFile) View.VISIBLE else View.GONE
         btnSceneClearAssets.visibility = if (assets > 0) View.VISIBLE else View.GONE
@@ -445,6 +450,21 @@ class MainActivity : AppCompatActivity() {
         }.onFailure {
             Toast.makeText(this, "Buka browser lalu ketik $page", Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun openSceneWebView() {
+        if (!EventServer.running) {
+            Toast.makeText(this, "Tekan Mulai dulu", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!SceneStore.exists(this)) {
+            Toast.makeText(this, "Pilih file HTML dulu", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val port = EventServer.wsUrl.substringAfterLast(':').substringBefore("/")
+        startActivity(
+            SceneWebViewActivity.intentFor(this, SceneWebViewActivity.sceneUrl(port))
+        )
     }
 
     private fun copyServerUrl() {
