@@ -1,0 +1,134 @@
+# Changelog — LinkTok (Android)
+
+Semua perubahan penting pada aplikasi dicatat di sini.
+
+## [Belum dirilis]
+
+### Ditambahkan
+- **Release hardening (R8)**: build release kini memakai `isMinifyEnabled` +
+  `isShrinkResources` dengan `app/proguard-rules.pro`. Nama class internal
+  disamarkan (kecuali komponen manifest, bridge JS `TtsBridge`, dan bridge
+  native engine), kode tak terpakai dipangkas, dan library engine internal
+  memakai namespace `com.ferdifir.linktokbridge` agar consumer rule-nya tidak
+  menjaga seluruh package aplikasi. Mapping disimpan di
+  `app/build/outputs/mapping/release/mapping.txt`.
+- **Viewer scene WebView internal** — satu-satunya cara membuka halaman dari
+  `LinkTok`: tombol **Buka halaman scene** dan **Buka halaman tes** di layar
+  utama serta menu editor semuanya membuka viewer ini. Jalur browser
+  (`ACTION_VIEW`) dihapus.
+  - `SceneWebViewActivity`: full-bleed portrait/immersive (cutout + system bar
+    tersembunyi, keep screen on), `javaScriptEnabled` + `domStorageEnabled`,
+    navigasi hanya ke `127.0.0.1`/`localhost` pada port server aktif, error
+    overlay + **Muat ulang**, layar error HTTP, dan penanganan
+    `onShowCustomView`/`onHideCustomView` untuk Fullscreen API.
+  - `network_security_config.xml`: cleartext hanya loopback (`127.0.0.1`,
+    `localhost`); host lain tetap HTTPS.
+  - Shim `speechSynthesis`/`SpeechSynthesisUtterance` (document-start via
+    `androidx.webkit:webkit:1.18.0`) di atas JS bridge `LinkTokTts` ke
+    `TextToSpeech` native, termasuk locale id-ID, rate/pitch, dan
+    `AudioAttributes` media; `TextToSpeech` tetap dimatikan saat activity
+    ditutup.
+  - Manifest menambahkan izin `CAMERA`, `RECORD_AUDIO`, dan
+    `MODIFY_AUDIO_SETTINGS` (fitur kamera/mikrofon `required=false`).
+    Kartu **Izin** di layar utama punya baris **Kamera** dan **Mikrofon**
+    untuk meminta izin runtime; `WebChromeClient.onPermissionRequest` juga
+    meminta izin saat halaman loopback memanggil `getUserMedia`, lalu
+    memberi/menolak resource kamera/mikrofon sesuai hasil izin.
+  - Remote debugging WebView hanya aktif pada build `debuggable`.
+  - Verifikasi perangkat 2026-12-19 (TECNO LH6n, Android 14, WebView
+    `159.0.8154.107`): scene M3 tampil full-bleed; `localStorage` + WebSocket
+    `/live` tersambung; event uji `like` menaikkan agregat Suka 18 → 23; shim
+    `speechSynthesis` id-ID memanggil Google TTS native dan callback
+    `start`→`end` diterima (±3,2 dtk); Fullscreen API masuk
+    (`document.fullscreenElement = stage`), Back keluar fullscreen, Back kedua
+    kembali ke `MainActivity`; tanpa crash/FATAL. Detail dan batasan:
+    `docs/webview-device-test.md`.
+- **Editor scene bawaan** (tombol **Editor scene** di kartu *Halaman scene*):
+  sunting HTML/JS/CSS langsung di `LinkTok` tanpa aplikasi editor lain.
+  - Memakai **Sora Editor 0.24.6** + `language-monarch` dan
+    `monarch-language-pack` untuk pewarnaan sintaks (HTML, CSS, JavaScript,
+    TypeScript, XML, Markdown, SCSS) dengan tema gelap `ayu-dark`; tanpa
+    modifikasi library, atribusi dan teks lisensi tersedia di menu
+    **Lisensi editor**.
+  - File HTML utama tetap disimpan fisik sebagai `index.html`, tetapi editor,
+    kartu Halaman scene, dan header menampilkan **nama asli file** dari
+    chatbot (mis. `gemini-code-….html`); mengganti nama file utama hanya
+    mengubah nama tampilan.
+  - Strip tab file untuk berpindah file; buat file baru (boleh bersubfolder,
+    mis. `css/style.css`); impor file dari HP lewat pemilih dokumen; ganti
+    nama; **Jadikan halaman utama** untuk file `.html`/`.htm` lain (isinya
+    dipindah ke `index.html`, nama aslinya disimpan, file sumber dihapus);
+    hapus file pendamping (HTML utama dilindungi).
+  - I/O berjalan di satu executor; simpan otomatis saat pindah file atau
+    keluar activity plus tombol **Simpan** manual. File biner / UTF-8 tidak
+    valid dan file > 5 MB ditolak dengan pesan yang jelas.
+  - Menu **Buka halaman scene** menyimpan suntingan lalu membuka
+    `http://127.0.0.1:<port>/scene/` di viewer WebView internal (bila server
+    aktif dan halaman utama tersedia).
+- **Pratinjau interaktif untuk posisi & ukuran overlay** di layar Alert pack:
+  layar mini berbentuk sesuai orientasi perangkat; popup bisa **diseret
+  (drag)** dengan satu jari dan **dicubit (pinch)** dua jari untuk skala
+  (`0.5×..2.0×`, snap 0,05×).
+  - Posisi kini disimpan sebagai **persen lebar/tinggi layar** (titik tengah
+    popup), bukan `anchor` + margin px → otomatis pas saat portrait maupun
+    landscape; setelan lama dimigrasikan sekali saat dibaca.
+  - Label live menampilkan *Titik tengah: N% lebar, N% tinggi layar* dan skala
+    aktif.
+  - Overlay asli dan pratinjau memakai rumus yang sama (`AlertStyle.kt`), jadi
+    hasil pratinjau = hasil di layar; posisi popup dijepit agar tidak keluar
+    layar dan ikut menyesuaikan saat layar diputar.
+  - `OverlayService.reload()` (`ACTION_RELOAD`) menggambar ulang window tanpa
+    menyalakan ulang service saat setelan berubah.
+  - Menyimpan template per event kini memanen isian `EditText` yang terakhir
+    diketik walau belum blur.
+  - Slider Material di-snap ke step terdekat supaya nilai lama yang tidak
+    kelipatan step tidak ditolak.
+- **Pilihan mode Overlay / WebSocket / Keduanya** di layar utama.
+  - *Overlay*: hanya popup alert di layar; server WebSocket lokal tidak dibuka.
+  - *WebSocket*: hanya server event lokal `ws://127.0.0.1:8080/live`; tidak perlu izin overlay dan tidak ada popup.
+  - *Keduanya*: overlay dan server WebSocket aktif bersamaan (perilaku sebelumnya, tetap menjadi bawaan).
+- Pilihan mode disimpan di preferensi aplikasi dan dikunci selama service berjalan; hentikan dulu untuk mengganti mode.
+- Kartu **Server event** menampilkan "Nonaktif — mode Overlay saja" saat server memang tidak dijalankan oleh mode terpilih.
+- Subjudul izin overlay menjelaskan bahwa izin tidak wajib untuk mode WebSocket saja.
+- **Halaman scene**: satu file HTML milik user disajikan server di
+  `http://127.0.0.1:<port>/scene`, jadi aplikasi web/game buatan sendiri bisa
+  dibuka langsung dari HP yang sama dan mendengarkan event lewat `/live`.
+  - Kartu **Halaman scene** di layar utama: **Pilih HTML** (file picker,
+    disalin ke penyimpanan internal app, maks 5 MB), nama file tampil di kartu,
+    **Buka halaman scene** (membuka `/scene/` di WebView internal), **Hapus file scene**.
+  - **Aset pendamping**: **Tambah aset** (pilih beberapa file CSS/JS/gambar/suara
+    sekaligus) dan **Impor folder** (subfolder dipertahankan, `index.html` di
+    akar folder diabaikan) — disimpan di penyimpanan internal app dengan nama
+    aslinya, maks 5 MB per file, tanpa izin storage. Tombol **Hapus semua aset**
+    mengosongkan aset saja; kartu menampilkan jumlah asetnya.
+  - `/scene` → 404 dengan pesan "Belum ada halaman scene…" selama belum ada
+    file; `SceneStore.kt` menyimpan/menghapus HTML dan asetnya.
+  - `/scene/<path-relatif>` menyajikan aset (subfolder ikut), `Content-Type`
+    per ekstensi; HTML/CSS/JS/JSON `no-store`, aset lain `max-age=300`.
+    Path traversal (`../`, `%2e%2e`, absolut) → **403**; berkas tak ada → **404**.
+  - `/scene` (tanpa slash penutup) → **301** ke `/scene/` agar `href`/`src`
+    relatif di-resolution ke folder scene, bukan ke akar server.
+
+### Diubah
+- **Setelan posisi overlay** di layar Alert pack kini berupa pratinjau layar
+  mini interaktif (seret & cubit) menggantikan pilihan Atas / Tengah / Bawah
+  dan dua slider jarak tepi. Label *Posisi popup* + nilai skala di kanan atas
+  kartu "Posisi & ukuran".
+- Nama aplikasi tampil sebagai **LinkTok** (sebelumnya `linktok`) di launcher, notifikasi, dan halaman tes event. Package `com.ferdifir.linktok` tidak berubah.
+- `OverlayService` sekarang menyalakan overlay dan/atau server event sesuai mode, bukan selalu keduanya.
+- **Laman utama dirapikan** menjadi satu pekerjaan utama dengan satu tombol aksi
+  menempel di bawah layar (*Mulai overlay* / *Mulai server* / *Mulai overlay +
+  server*, berubah menjadi **Hentikan** saat berjalan).
+  - Tombol **Tes** dihapus dari laman utama (pratinjau popup tetap ada di layar
+    Alert pack).
+  - Ikon pengaturan ganda di header dihapus; **Alert pack & posisi** cukup satu
+    baris kartu.
+  - **Server event** dan **Halaman scene** dilipat di bawah kartu **Server &
+    halaman scene** (subjudulnya menampilkan status server).
+  - Di dalam Halaman scene, aksi aset dilipat di bawah **Kelola aset**, dan aksi
+    hapus (**Hapus semua aset**, **Hapus halaman scene**) meminta konfirmasi.
+  - Saat service berjalan, Sumber live dan Mode dikunci/diredupkan; tombol
+    utama berubah menjadi **Hentikan**.
+  - Baris izin memakai label status **Aktif / Izinkan / Opsional**.
+  - Label grup tidak lagi kapital berjarak lebar; kontras teks dan tombol utama
+    diperbaiki agar lolos WCAG AA.

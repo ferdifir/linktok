@@ -1,0 +1,24 @@
+*.iml
+.gradle/
+.idea/
+build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+.kotlin/
+
+# Artefak engine internal & file lokal/rahasia (tidak dipublikasikan)
+app/libs/engine.aar
+app/libs/engine-sources.jar
+engine/
+ebook/
+docs/
+supabase/
+scripts/build-engine.sh
+keystore.properties
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
