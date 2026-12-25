@@ -47,6 +47,11 @@ class OverlayService : Service() {
         const val EXTRA_APIKEY = "apikey"
         const val EXTRA_SIMULATE = "simulate"
         const val EXTRA_MODE = "mode"
+        const val EXTRA_SOURCE = "source"
+        const val EXTRA_SOCIABUZZ = "sociabuzz"
+
+        const val SOURCE_TIKTOK = "tiktok"
+        const val SOURCE_SOCIABUZZ = "sociabuzz"
 
         const val MODE_OVERLAY = "overlay"
         const val MODE_SERVER = "server"
@@ -67,13 +72,23 @@ class OverlayService : Service() {
         var running: Boolean = false
             private set
 
-        fun start(context: Context, username: String, apiKey: String, simulate: Boolean, mode: String = MODE_BOTH) {
+        fun start(
+            context: Context,
+            username: String,
+            apiKey: String,
+            simulate: Boolean,
+            mode: String = MODE_BOTH,
+            source: String = SOURCE_TIKTOK,
+            sociabuzzUrl: String = "",
+        ) {
             val intent = Intent(context, OverlayService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_USERNAME, username)
                 putExtra(EXTRA_APIKEY, apiKey)
                 putExtra(EXTRA_SIMULATE, simulate)
                 putExtra(EXTRA_MODE, mode)
+                putExtra(EXTRA_SOURCE, source)
+                putExtra(EXTRA_SOCIABUZZ, sociabuzzUrl)
             }
             startCompat(context, intent)
         }
@@ -111,6 +126,7 @@ class OverlayService : Service() {
     private var queue: AlertQueue? = null
     private var pack: AlertPack? = null
     private var engine: GoEngine? = null
+    private var sociabuzz: SociabuzzClient? = null
     private var tts: TextToSpeech? = null
     private var ttsReady = false
     private var tone: ToneGenerator? = null
@@ -192,7 +208,16 @@ class OverlayService : Service() {
                 val username = intent?.getStringExtra(EXTRA_USERNAME).orEmpty()
                 val apiKey = intent?.getStringExtra(EXTRA_APIKEY).orEmpty()
                 val simulate = intent?.getBooleanExtra(EXTRA_SIMULATE, false) == true
-                engine?.connect(username, apiKey, simulate)
+                val source = intent?.getStringExtra(EXTRA_SOURCE) ?: SOURCE_TIKTOK
+                val sociabuzzUrl = intent?.getStringExtra(EXTRA_SOCIABUZZ).orEmpty()
+                engine?.disconnect()
+                sociabuzz?.stop()
+                sociabuzz = null
+                if (source == SOURCE_SOCIABUZZ) {
+                    startSociabuzz(sociabuzzUrl)
+                } else {
+                    engine?.connect(username, apiKey, simulate)
+                }
             }
         }
         return START_STICKY
@@ -226,6 +251,9 @@ class OverlayService : Service() {
                 o.put("username", user)
             LiveEvent.TYPE_GIFT -> o.put("username", user).put("giftName", "Rose")
                 .put("count", 1).put("coins", 1)
+            LiveEvent.TYPE_DONATION -> o.put("username", "Budi Santoso")
+                .put("message", "Sukses selalu ya!")
+                .put("amount", 10000L).put("currency", "IDR")
             LiveEvent.TYPE_LIKE -> o.put("username", user).put("count", 5)
             LiveEvent.TYPE_COMMENT -> o.put("username", user)
                 .put("message", message.ifBlank { "keren banget!" })
@@ -235,9 +263,42 @@ class OverlayService : Service() {
         handleEvent(o.toString())
     }
 
+    private fun startSociabuzz(overlayUrl: String) {
+        val client = try {
+            SociabuzzClient(
+                overlayUrl = overlayUrl,
+                onEvent = { json -> handler.post { handleEvent(json) } },
+                onStatus = { state, message ->
+                    handler.post {
+                        LiveBus.post(
+                            LiveEvent(
+                                type = LiveEvent.TYPE_STATUS,
+                                state = state,
+                                message = message,
+                            )
+                        )
+                    }
+                },
+            )
+        } catch (e: Exception) {
+            LiveBus.post(
+                LiveEvent(
+                    type = LiveEvent.TYPE_STATUS,
+                    state = "error",
+                    message = e.message ?: "Link overlay Sociabuzz tidak valid",
+                )
+            )
+            return
+        }
+        sociabuzz = client
+        client.start()
+    }
+
     override fun onDestroy() {
         engine?.disconnect()
         engine = null
+        sociabuzz?.stop()
+        sociabuzz = null
         queue?.clear()
         queue = null
         removeOverlay()

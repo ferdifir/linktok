@@ -14,6 +14,8 @@ data class LiveEvent(
     val count: Int = 0,
     val state: String = "",
     val coins: Int = 0,
+    val amount: Long = 0L,
+    val currency: String = "",
     val ts: Long = 0L,
 ) {
     companion object {
@@ -25,6 +27,7 @@ data class LiveEvent(
         const val TYPE_SHARE = "share"
         const val TYPE_ROOM = "room"
         const val TYPE_STATUS = "status"
+        const val TYPE_DONATION = "donation"
 
         fun parse(json: String): LiveEvent? = try {
             val o = JSONObject(json)
@@ -36,6 +39,8 @@ data class LiveEvent(
                 count = o.optInt("count"),
                 state = o.optString("state"),
                 coins = o.optInt("coins"),
+                amount = o.optLong("amount"),
+                currency = o.optString("currency"),
                 ts = o.optLong("ts"),
             )
         } catch (_: Exception) {

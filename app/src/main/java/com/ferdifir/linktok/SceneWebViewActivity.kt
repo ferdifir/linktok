@@ -2,6 +2,8 @@ package com.ferdifir.linktok
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
@@ -28,9 +30,12 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.webkit.ValueCallback
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.ActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -86,6 +91,12 @@ class SceneWebViewActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
     private var pendingPermissionRequest: PermissionRequest? = null
+    private var pendingFileChooserCallback: ValueCallback<Array<Uri>>? = null
+
+    private val fileChooserLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            deliverFileChooserResult(result)
+        }
 
     private var tts: TextToSpeech? = null
     private var ttsReady = false
@@ -171,6 +182,8 @@ class SceneWebViewActivity : AppCompatActivity() {
     override fun onDestroy() {
         runCatching { pendingPermissionRequest?.deny() }
         pendingPermissionRequest = null
+        pendingFileChooserCallback?.onReceiveValue(null)
+        pendingFileChooserCallback = null
         handler.removeCallbacksAndMessages(null)
         pendingSpeech.clear()
         ttsReady = false
@@ -261,7 +274,43 @@ class SceneWebViewActivity : AppCompatActivity() {
                 request ?: return
                 handleWebPermissionRequest(request)
             }
+
+            override fun onShowFileChooser(
+                webView: WebView,
+                filePathCallback: ValueCallback<Array<Uri>>,
+                fileChooserParams: FileChooserParams,
+            ): Boolean {
+                pendingFileChooserCallback?.onReceiveValue(null)
+                pendingFileChooserCallback = filePathCallback
+                return try {
+                    fileChooserLauncher.launch(fileChooserParams.createIntent())
+                    true
+                } catch (e: ActivityNotFoundException) {
+                    pendingFileChooserCallback = null
+                    filePathCallback.onReceiveValue(null)
+                    Log.w(TAG, "Tidak ada aplikasi pemilih file", e)
+                    false
+                }
+            }
         }
+    }
+
+    private fun deliverFileChooserResult(result: ActivityResult) {
+        val callback = pendingFileChooserCallback ?: return
+        pendingFileChooserCallback = null
+        val data = result.data
+        if (result.resultCode != Activity.RESULT_OK || data == null) {
+            callback.onReceiveValue(null)
+            return
+        }
+        val uris = mutableListOf<Uri>()
+        val clip = data.clipData
+        if (clip != null) {
+            for (i in 0 until clip.itemCount) uris.add(clip.getItemAt(i).uri)
+        } else {
+            data.data?.let { uris.add(it) }
+        }
+        callback.onReceiveValue(if (uris.isEmpty()) null else uris.toTypedArray())
     }
 
     /**

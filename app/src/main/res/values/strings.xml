@@ -46,6 +46,14 @@
 
     <!-- Sumber live -->
     <string name="section_source">Sumber live</string>
+    <string name="source_type_title">Sumber event</string>
+    <string name="source_tiktok">TikTok</string>
+    <string name="source_sociabuzz">Sociabuzz</string>
+    <string name="hint_sociabuzz">Tempel link overlay Sociabuzz</string>
+    <string name="sociabuzz_test">Uji koneksi</string>
+    <string name="sociabuzz_testing">Menguji koneksi…</string>
+    <string name="sociabuzz_note">Link overlay bersifat rahasia. Jangan dibagikan. Sociabuzz memakai endpoint internal yang bisa berubah sewaktu-waktu.</string>
+    <string name="sociabuzz_invalid">Link overlay Sociabuzz tidak valid</string>
     <string name="hint_username">@username TikTok yang live</string>
     <string name="hint_apikey_short">API key EulerStream (opsional)</string>
     <string name="simulate_title">Mode simulasi</string>
@@ -76,6 +84,10 @@
     <string name="perm_mic_title">Mikrofon</string>
     <string name="perm_mic_ok">Mikrofon diizinkan untuk halaman scene</string>
     <string name="perm_mic_need">Opsional, ketuk untuk memberi izin mikrofon</string>
+    <string name="perm_files_title">File &amp; galeri</string>
+    <string name="perm_files_ok">Gambar dan video dari galeri diizinkan</string>
+    <string name="perm_files_need">Opsional, ketuk untuk memberi izin file/galeri</string>
+    <string name="perm_files_denied">Izin file/galeri ditolak</string>
     <string name="perm_camera_denied">Izin kamera ditolak</string>
     <string name="perm_mic_denied">Izin mikrofon ditolak</string>
     <string name="perm_state_ok">Aktif</string>

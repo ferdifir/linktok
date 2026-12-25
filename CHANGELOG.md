@@ -5,6 +5,37 @@ Semua perubahan penting pada aplikasi dicatat di sini.
 ## [Belum dirilis]
 
 ### Ditambahkan
+- **Sumber event Sociabuzz TRIBE**: pilihan **Sumber event: TikTok / Sociabuzz**
+  di layar utama. Tempel link overlay Sociabuzz (atau channel id-nya), lalu
+  `SociabuzzClient` membaca alert dukungan langsung tanpa backend: auth
+  `sociabuzz.com/pro/ably/auth`, tukar token Ably, dan langganan SSE channel
+  overlay. Event `notif`/`test`/`replay` dipetakan ke event `donation`
+  (`username`, `message`, `amount`, `currency`).
+  - Popup **Donasi** baru di Alert pack (ikon 💝, nominal Rupiah, pesan
+    pendukung, TTS, default aktif); event juga diteruskan ke WebSocket `/live`
+    untuk halaman scene.
+  - Tombol **Uji koneksi** memeriksa auth, token, dan sambungan SSE; status
+    tersambung/menunggu/gagal tampil di kartu status. Mode simulasi tetap
+    khusus sumber TikTok; sumber Sociabuzz tidak memerlukan username TikTok
+    atau kuota live.
+  - Catatan: endpoint Sociabuzz bersifat internal dan bisa berubah; link
+    overlay bersifat rahasia dan jangan dibagikan. Diverifikasi di perangkat
+    (TECNO LH6n): uji koneksi `Terhubung ke kanal …` dan Test Alert tampil
+    sebagai popup `Donasi — Test · Rp10.000`.
+- **Pemilih file di viewer scene**: `SceneWebViewActivity` kini
+  mengimplementasikan `WebChromeClient.onShowFileChooser` memakai
+  `FileChooserParams.createIntent()` dan `StartActivityForResult`, mendukung
+  pilihan tunggal/ganda dan mengembalikan URI dari galeri/file ke
+  `<input type="file">`. Callback dibersihkan saat batal atau activity
+  ditutup. Diverifikasi di TECNO LH6n (Android 14): tombol **Pilih video
+  layar** membuka photo picker, video terpilih tampil di scene.
+- **Izin file & galeri**: manifest menambahkan `READ_EXTERNAL_STORAGE`
+  (Android 12 ke bawah), `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`,
+  `READ_MEDIA_AUDIO`, dan `READ_MEDIA_VISUAL_USER_SELECTED`. Kartu **Izin**
+  di layar utama punya baris **File & galeri** yang meminta izin runtime
+  sesuai versi Android, termasuk akses terbatas (foto/video pilihan) di
+  Android 14+. Diverifikasi di TECNO LH6n (Android 14): allow all, allow
+  limited access, dan deny semuanya memperbarui status dengan benar.
 - **Release hardening (R8)**: build release kini memakai `isMinifyEnabled` +
   `isShrinkResources` dengan `app/proguard-rules.pro`. Nama class internal
   disamarkan (kecuali komponen manifest, bridge JS `TtsBridge`, dan bridge

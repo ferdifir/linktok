@@ -20,8 +20,8 @@ android {
         applicationId = "com.ferdifir.linktok"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.1"
+        versionCode = 5
+        versionName = "0.2.3"
     }
 
     signingConfigs {

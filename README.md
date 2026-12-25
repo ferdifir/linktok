@@ -54,7 +54,7 @@ Mapping R8 release tersimpan di `app/build/outputs/mapping/release/mapping.txt`.
    - **Tampil di atas aplikasi lain** untuk mode Overlay/Keduanya
    - **Notifikasi**
    - **Bebas dari baterai**
-   - **Kamera** dan **Mikrofon** (opsional, untuk halaman scene)
+   - **Kamera**, **Mikrofon**, dan **File & galeri** (opsional, untuk halaman scene)
 4. Tekan tombol mulai, lalu buka game atau aplikasi lain.
 5. Atur tampilan popup melalui **Alert pack & posisi**, serta halaman scene melalui **Server & halaman scene**.
 

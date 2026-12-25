@@ -47,6 +47,7 @@ data class OverlayConfig(
         val KINDS = listOf(
             "follow" to "Follow",
             "gift" to "Gift",
+            "donation" to "Donasi",
             "like" to "Like",
             "comment" to "Komentar",
             "share" to "Share",
@@ -59,6 +60,7 @@ data class OverlayConfig(
             // Gift sengaja mati bawaan: di live ramai popup gift membanjiri layar
             // (dan TTS). User bisa menyalakannya di layar Alert pack.
             "gift" to false,
+            "donation" to true,
             "like" to true,
             // Komentar ramai; user menyalakannya sendiri kalau mau ada popup.
             "comment" to false,
@@ -70,6 +72,7 @@ data class OverlayConfig(
         fun defaultIcons(): Map<String, String> = mapOf(
             "follow" to "🎉",
             "gift" to "🎁",
+            "donation" to "💝",
             "like" to "❤️",
             "comment" to "💬",
             "share" to "📣",
@@ -80,6 +83,7 @@ data class OverlayConfig(
         fun defaultTitles(): Map<String, String> = mapOf(
             "follow" to "Follow baru!",
             "gift" to "Gift",
+            "donation" to "Donasi",
             "like" to "like",
             "comment" to "Komentar",
             "share" to "Dibagikan",

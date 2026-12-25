@@ -63,9 +63,29 @@ class AlertPack(val cfg: OverlayConfig) {
                 speak = if (cfg.speak) "Terima kasih ${event.username}" else "",
             )
 
+            "donation" -> {
+                val who = event.username.ifBlank { "Pendukung" }
+                val amount = formatAmount(event.amount, event.currency)
+                val note = event.message.trim()
+                Alert(
+                    icon = icon,
+                    title = titleBase.ifBlank { "Donasi" },
+                    subtitle = buildString {
+                        append(who)
+                        if (amount.isNotBlank()) append(" · ").append(amount)
+                        if (note.isNotBlank()) append(": ").append(note)
+                    },
+                    durationMs = maxOf(dur, 4500L),
+                    tone = maxOf(cfg.tone, 2),
+                    speak = if (cfg.speak) buildString {
+                        append("Terima kasih $who sudah donasi")
+                        if (amount.isNotBlank()) append(" $amount")
+                    } else "",
+                )
+            }
+
             "like" -> {
-                // Ambang like: popup baru setelah terkumpul `likeThreshold`
-                // like. 1 = tiap gelombang. Kalau belum capai, null.
+                // Ambang like: popup baru setelah terkumpul `likeThreshold`                // like. 1 = tiap gelombang. Kalau belum capai, null.
                 val threshold = cfg.likeThreshold.coerceAtLeast(1)
                 likeAcc += if (event.count > 0) event.count else 1
                 if (likeAcc < threshold) return null
@@ -138,12 +158,20 @@ class AlertPack(val cfg: OverlayConfig) {
     private fun kindOf(event: LiveEvent): String? = when (event.type) {
         LiveEvent.TYPE_FOLLOW -> "follow"
         LiveEvent.TYPE_GIFT -> "gift"
+        LiveEvent.TYPE_DONATION -> "donation"
         LiveEvent.TYPE_LIKE -> "like"
         LiveEvent.TYPE_COMMENT -> "comment"
         LiveEvent.TYPE_SHARE -> "share"
         LiveEvent.TYPE_JOIN -> "join"
         LiveEvent.TYPE_ROOM -> "room"
         else -> null
+    }
+
+    private fun formatAmount(amount: Long, currency: String): String {
+        if (amount <= 0L) return ""
+        val grouped = java.text.NumberFormat.getIntegerInstance(java.util.Locale("id", "ID")).format(amount)
+        val cur = currency.ifBlank { "IDR" }
+        return if (cur.equals("IDR", ignoreCase = true)) "Rp$grouped" else "$cur $grouped"
     }
 
     companion object {

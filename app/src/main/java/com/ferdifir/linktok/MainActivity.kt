@@ -49,6 +49,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPrimary: MaterialButton
     private lateinit var scroll: ScrollView
     private lateinit var sourceCard: View
+    private lateinit var groupSource: MaterialButtonToggleGroup
+    private lateinit var tiktokSection: View
+    private lateinit var sociabuzzSection: View
+    private lateinit var sociabuzzInput: EditText
+    private lateinit var btnSociabuzzTest: MaterialButton
+    private lateinit var sociabuzzStatus: TextView
     private lateinit var groupMode: MaterialButtonToggleGroup
     private lateinit var modeHint: TextView
     private lateinit var usernameInput: EditText
@@ -65,6 +71,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var permCameraState: TextView
     private lateinit var permMicSub: TextView
     private lateinit var permMicState: TextView
+    private lateinit var permFilesSub: TextView
+    private lateinit var permFilesState: TextView
     private lateinit var rowAdvanced: View
     private lateinit var advancedBody: LinearLayout
     private lateinit var advancedSub: TextView
@@ -89,8 +97,10 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("live_overlay", MODE_PRIVATE) }
     private var mode: String = OverlayService.MODE_BOTH
+    private var source: String = OverlayService.SOURCE_TIKTOK
     private var assetsExpanded = false
     private var quotaChecking = false
+    private var sociabuzzProbing = false
 
     private val busListener = LiveBus.Listener { event -> runOnUiThread { onBusEvent(event) } }
     private val scenePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -117,6 +127,12 @@ class MainActivity : AppCompatActivity() {
         btnPrimary = findViewById(R.id.btn_primary)
         scroll = findViewById(R.id.scroll)
         sourceCard = findViewById(R.id.source_card)
+        groupSource = findViewById(R.id.group_source)
+        tiktokSection = findViewById(R.id.tiktok_section)
+        sociabuzzSection = findViewById(R.id.sociabuzz_section)
+        sociabuzzInput = findViewById(R.id.input_sociabuzz)
+        btnSociabuzzTest = findViewById(R.id.btn_sociabuzz_test)
+        sociabuzzStatus = findViewById(R.id.sociabuzz_status)
         groupMode = findViewById(R.id.group_mode)
         modeHint = findViewById(R.id.mode_hint)
         usernameInput = findViewById(R.id.input_username)
@@ -133,6 +149,8 @@ class MainActivity : AppCompatActivity() {
         permCameraState = findViewById(R.id.perm_camera_state)
         permMicSub = findViewById(R.id.perm_mic_sub)
         permMicState = findViewById(R.id.perm_mic_state)
+        permFilesSub = findViewById(R.id.perm_files_sub)
+        permFilesState = findViewById(R.id.perm_files_state)
         rowAdvanced = findViewById(R.id.row_advanced)
         advancedBody = findViewById(R.id.advanced_body)
         advancedSub = findViewById(R.id.advanced_sub)
@@ -157,6 +175,19 @@ class MainActivity : AppCompatActivity() {
         // Username & API key disimpan supaya tidak perlu diketik tiap live.
         usernameInput.setText(prefs.getString(KEY_USERNAME, ""))
         apiKeyInput.setText(prefs.getString(KEY_APIKEY, ""))
+        sociabuzzInput.setText(prefs.getString(KEY_SOCIABUZZ, ""))
+        source = prefs.getString(KEY_SOURCE, OverlayService.SOURCE_TIKTOK) ?: OverlayService.SOURCE_TIKTOK
+        groupSource.check(sourceButtonId(source))
+        groupSource.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            source = when (checkedId) {
+                R.id.btn_source_sociabuzz -> OverlayService.SOURCE_SOCIABUZZ
+                else -> OverlayService.SOURCE_TIKTOK
+            }
+            prefs.edit().putString(KEY_SOURCE, source).apply()
+            renderSource()
+        }
+        btnSociabuzzTest.setOnClickListener { testSociabuzz() }
         mode = prefs.getString(KEY_MODE, OverlayService.MODE_BOTH) ?: OverlayService.MODE_BOTH
         groupMode.check(modeButtonId(mode))
         groupMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -175,6 +206,7 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.row_perm_battery).setOnClickListener { requestBattery() }
         findViewById<View>(R.id.row_perm_camera).setOnClickListener { requestCamera() }
         findViewById<View>(R.id.row_perm_mic).setOnClickListener { requestMicrophone() }
+        findViewById<View>(R.id.row_perm_files).setOnClickListener { requestFiles() }
         rowSimulate.setOnClickListener {
             if (!simulateSwitch.isEnabled) return@setOnClickListener
             simulateSwitch.toggle()
@@ -212,6 +244,11 @@ class MainActivity : AppCompatActivity() {
         OverlayService.MODE_OVERLAY -> R.id.btn_mode_overlay
         OverlayService.MODE_SERVER -> R.id.btn_mode_server
         else -> R.id.btn_mode_both
+    }
+
+    private fun sourceButtonId(value: String): Int = when (value) {
+        OverlayService.SOURCE_SOCIABUZZ -> R.id.btn_source_sociabuzz
+        else -> R.id.btn_source_tiktok
     }
 
     override fun onStart() {
@@ -255,6 +292,12 @@ class MainActivity : AppCompatActivity() {
         val running = OverlayService.running
         updatePrimaryButton()
         btnPrimary.isEnabled = !quotaChecking
+        groupSource.isEnabled = !running
+        for (i in 0 until groupSource.childCount) {
+            groupSource.getChildAt(i).isEnabled = !running
+        }
+        sociabuzzInput.isEnabled = !running
+        btnSociabuzzTest.isEnabled = !running && !sociabuzzProbing
         groupMode.isEnabled = !running
         for (i in 0 until groupMode.childCount) {
             groupMode.getChildAt(i).isEnabled = !running
@@ -268,6 +311,19 @@ class MainActivity : AppCompatActivity() {
         renderServer()
     }
 
+    /** Tampilkan kolom sesuai sumber event terpilih. */
+    private fun renderSource() {
+        val tiktok = source == OverlayService.SOURCE_TIKTOK
+        tiktokSection.visibility = if (tiktok) View.VISIBLE else View.GONE
+        sociabuzzSection.visibility = if (tiktok) View.GONE else View.VISIBLE
+        if (tiktok) {
+            findViewById<TextInputLayout>(R.id.til_sociabuzz).error = null
+        } else {
+            findViewById<TextInputLayout>(R.id.til_username).error = null
+        }
+        renderRunning()
+    }
+
     /** Sesuaikan kontrol dengan mode terpilih (Overlay/WebSocket/Keduanya). */
     private fun renderMode() {
         modeHint.setText(
@@ -277,6 +333,7 @@ class MainActivity : AppCompatActivity() {
                 else -> R.string.mode_hint_both
             }
         )
+        renderSource()
         updatePrimaryButton()
         renderServer()
         refreshPermissionLabels()
@@ -518,6 +575,14 @@ class MainActivity : AppCompatActivity() {
             okText = getString(R.string.perm_mic_ok),
             needText = getString(R.string.perm_mic_need),
         )
+        setPermState(
+            permFilesState,
+            permFilesSub,
+            filesGranted(),
+            optional = false,
+            okText = getString(R.string.perm_files_ok),
+            needText = getString(R.string.perm_files_need),
+        )
     }
 
     private fun setPermState(
@@ -590,6 +655,7 @@ class MainActivity : AppCompatActivity() {
     private fun typeLabel(type: String): String = when (type) {
         LiveEvent.TYPE_FOLLOW -> "Follow"
         LiveEvent.TYPE_GIFT -> "Gift"
+        LiveEvent.TYPE_DONATION -> "Donasi"
         LiveEvent.TYPE_LIKE -> "Like"
         LiveEvent.TYPE_COMMENT -> "Komentar"
         LiveEvent.TYPE_JOIN -> "Join"
@@ -614,6 +680,46 @@ class MainActivity : AppCompatActivity() {
     private fun microphoneGranted(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
+
+    private fun granted(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun filesGranted(): Boolean = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE ->
+            granted(Manifest.permission.READ_MEDIA_IMAGES) &&
+                granted(Manifest.permission.READ_MEDIA_VIDEO) ||
+                granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+            granted(Manifest.permission.READ_MEDIA_IMAGES) &&
+                granted(Manifest.permission.READ_MEDIA_VIDEO)
+        else -> granted(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+    private fun filePermissionsForDevice(): Array<String> = when {
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE -> arrayOf(
+            Manifest.permission.READ_MEDIA_IMAGES,
+            Manifest.permission.READ_MEDIA_VIDEO,
+            Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED,
+        )
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU -> arrayOf(
+            Manifest.permission.READ_MEDIA_IMAGES,
+            Manifest.permission.READ_MEDIA_VIDEO,
+        )
+        else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+    private fun requestFiles() {
+        if (filesGranted()) {
+            Toast.makeText(this, "Izin file/galeri sudah aktif", Toast.LENGTH_SHORT).show()
+            refreshPermissionLabels()
+            return
+        }
+        ActivityCompat.requestPermissions(
+            this,
+            filePermissionsForDevice(),
+            REQUEST_FILES,
+        )
+    }
 
     private fun requestOverlay() {
         if (canOverlay()) {
@@ -689,6 +795,8 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_SHORT).show()
         } else if (denied && requestCode == REQUEST_MIC) {
             Toast.makeText(this, R.string.perm_mic_denied, Toast.LENGTH_SHORT).show()
+        } else if (denied && requestCode == REQUEST_FILES) {
+            Toast.makeText(this, R.string.perm_files_denied, Toast.LENGTH_SHORT).show()
         }
         refreshPermissionLabels()
     }
@@ -717,10 +825,54 @@ class MainActivity : AppCompatActivity() {
 
     // -- start / stop ------------------------------------------------------
 
+    private fun testSociabuzz() {
+        if (sociabuzzProbing) return
+        val link = sociabuzzInput.text.toString().trim()
+        if (SociabuzzClient.parseChannelId(link) == null) {
+            findViewById<TextInputLayout>(R.id.til_sociabuzz).error = getString(R.string.sociabuzz_invalid)
+            return
+        }
+        findViewById<TextInputLayout>(R.id.til_sociabuzz).error = null
+        prefs.edit().putString(KEY_SOCIABUZZ, link).apply()
+        sociabuzzProbing = true
+        btnSociabuzzTest.isEnabled = false
+        btnSociabuzzTest.setText(R.string.sociabuzz_testing)
+        sociabuzzStatus.setText(R.string.sociabuzz_testing)
+        thread(name = "linktok-sociabuzz-test") {
+            val result = runCatching { SociabuzzClient.probe(link) }
+            runOnUiThread {
+                sociabuzzProbing = false
+                btnSociabuzzTest.isEnabled = !OverlayService.running
+                btnSociabuzzTest.setText(R.string.sociabuzz_test)
+                result.onSuccess { msg ->
+                    sociabuzzStatus.text = msg
+                    Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                }.onFailure { err ->
+                    val msg = "Gagal: ${err.message ?: "tidak tersambung"}"
+                    sociabuzzStatus.text = msg
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun startOverlay() {
         if (OverlayService.includesOverlay(mode) && !canOverlay()) {
             Toast.makeText(this, "Beri izin overlay dulu", Toast.LENGTH_LONG).show()
             requestOverlay()
+            return
+        }
+        if (source == OverlayService.SOURCE_SOCIABUZZ) {
+            val link = sociabuzzInput.text.toString().trim()
+            if (SociabuzzClient.parseChannelId(link) == null) {
+                findViewById<TextInputLayout>(R.id.til_sociabuzz).error =
+                    getString(R.string.sociabuzz_invalid)
+                scroll.smoothScrollTo(0, 0)
+                return
+            }
+            findViewById<TextInputLayout>(R.id.til_sociabuzz).error = null
+            prefs.edit().putString(KEY_SOCIABUZZ, link).apply()
+            beginStart("", "", simulate = false, source = OverlayService.SOURCE_SOCIABUZZ, sociabuzzUrl = link)
             return
         }
         val username = usernameInput.text.toString().trim()
@@ -782,9 +934,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun beginStart(username: String, apiKey: String, simulate: Boolean) {
+    private fun beginStart(
+        username: String,
+        apiKey: String,
+        simulate: Boolean,
+        source: String = OverlayService.SOURCE_TIKTOK,
+        sociabuzzUrl: String = "",
+    ) {
         prefs.edit().putString(KEY_USERNAME, username).putString(KEY_APIKEY, apiKey).apply()
-        OverlayService.start(this, username, apiKey, simulate, mode)
+        OverlayService.start(this, username, apiKey, simulate, mode, source, sociabuzzUrl)
         showWaiting("Menyambung… buka game/aplikasi lain.")
         handler.postDelayed({ renderRunning() }, 600)
     }
@@ -799,7 +957,10 @@ class MainActivity : AppCompatActivity() {
         const val KEY_USERNAME = "username"
         const val KEY_APIKEY = "apikey"
         const val KEY_MODE = "mode"
+        const val KEY_SOURCE = "source"
+        const val KEY_SOCIABUZZ = "sociabuzz"
         const val REQUEST_CAMERA = 101
         const val REQUEST_MIC = 102
+        const val REQUEST_FILES = 103
     }
 }
