@@ -2,7 +2,10 @@
 
 Semua perubahan penting pada aplikasi dicatat di sini.
 
-## [Belum dirilis]
+## [0.2.3] - 2026-12-25
+
+### Peningkatan versi
+- **Versi aplikasi dinaikkan ke 0.2.3 (versionCode 5)** untuk rilis build berikutnya.
 
 ### Ditambahkan
 - **Sumber event Sociabuzz TRIBE**: pilihan **Sumber event: TikTok / Sociabuzz**
