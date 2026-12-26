@@ -16,6 +16,7 @@ import java.net.URLEncoder
  *   3. POST TokenRequest ke rest.ably.io/keys/<keyName>/requestToken -> token.
  *   4. Buka SSE realtime.ably.io/sse?channels=<id> dengan token itu.
  *   5. Event `message` berisi JSON dukungan -> diteruskan sebagai event `donation`.
+ *      Event `alert.hide` (tombol sembunyikan dari dashboard) -> [onHide].
  *
  * Endpoint ini internal (tidak didokumentasikan Sociabuzz) dan bisa berubah.
  * Link overlay bersifat rahasia: siapa pun yang tahu id-nya bisa berlangganan
@@ -25,6 +26,7 @@ class SociabuzzClient(
     overlayUrl: String,
     private val onEvent: (String) -> Unit,
     private val onStatus: (state: String, message: String) -> Unit,
+    private val onHide: () -> Unit = {},
 ) {
     private val channelId: String = parseChannelId(overlayUrl)
         ?: throw IllegalArgumentException("Link overlay Sociabuzz tidak valid")
@@ -116,24 +118,83 @@ class SociabuzzClient(
 
     private fun handleSseData(raw: String, id: String) {
         val outer = runCatching { JSONObject(raw) }.getOrNull() ?: return
-        if (outer.optString("name") == "alert.hide") return
+        if (outer.optString("name") == "alert.hide") {
+            onHide()
+            return
+        }
         val innerRaw = outer.optString("data")
         val inner = runCatching { JSONObject(innerRaw) }.getOrNull() ?: return
-        val kind = inner.optString("message")
+        val kind = inner.str("message")
         if (kind !in ACCEPTED_KINDS) return
-        val recipient = inner.optString("recipient_id")
+        val recipient = inner.str("recipient_id")
         if (recipient.isNotBlank() && recipient != id) return
-        val amount = inner.optString("amount").toLongOrNull()
-            ?: inner.optLong("amount", 0L)
+        val amount = inner.str("amount").toLongOrNull() ?: inner.optLong("amount", 0L)
+        val currency = inner.str("real_currency").ifBlank { inner.str("currency") }
+        val realAmount = inner.str("real_amount")
+        val displayAmount = when {
+            inner.str("traktir_item").isNotBlank() ->
+                "${inner.str("qty")} ${inner.str("traktir_item")}".trim()
+            realAmount.isNotBlank() -> "$currency$realAmount".trim()
+            amount > 0L -> "$currency ${formatAmount(amount)}".trim()
+            else -> ""
+        }
         val out = JSONObject()
             .put("type", LiveEvent.TYPE_DONATION)
-            .put("username", inner.optString("fullname").trim())
-            .put("message", inner.optString("note"))
+            .put("username", inner.str("fullname"))
+            .put("message", inner.str("note"))
             .put("amount", amount)
-            .put("currency", inner.optString("real_currency").ifBlank { inner.optString("currency") })
+            .put("currency", currency)
             .put("giftName", "Sociabuzz")
             .put("ts", System.currentTimeMillis())
+            .put("displayAmount", displayAmount)
+            .put("fromLabel", inner.str("from_label"))
+            .put("gifUrl", inner.str("gif_link"))
+            .put("soundUrl", inner.str("soundboard"))
+            .put("voicyUrl", inner.str("voicy_link"))
+            .put("ttsUrl", inner.str("tts"))
+            // voice_note bisa terkirim sebagai string kosong; web membedakan
+            // "ada" (null-check) — string kosong berarti tidak ada.
+            .put("voiceNote", inner.str("voice_note"))
+            .put("source", LiveEvent.SOURCE_SOCIABUZZ)
+            .put("kind", kind)
+        val song = inner.optJSONObject("songshare")
+        if (song != null) {
+            val title = song.str("title")
+            val artist = song.str("artist")
+            var thumb = song.str("cover_url")
+            if (thumb.isBlank() && song.str("media_id").isNotBlank()) {
+                thumb = "https://i.ytimg.com/vi/${song.str("media_id")}/default.jpg"
+            }
+            out.put("songTitle", title)
+                .put("songArtist", artist)
+                .put("songThumb", thumb)
+        } else {
+            val songShare = inner.str("song_share")
+            if (songShare.isNotBlank()) {
+                val parts = songShare.split(" - ")
+                out.put("songTitle", parts.firstOrNull().orEmpty().trim())
+                out.put("songArtist", parts.drop(1).joinToString(" - ").trim())
+            }
+        }
         onEvent(out.toString())
+    }
+
+    /**
+     * Seperti [JSONObject.optString] tapi memperlakukan JSON `null` sebagai
+     * string kosong. Implementasi `org.json` bawaan Android mengembalikan
+     * teks "null" untuk nilai null — itu yang muncul sebagai "null" di layar.
+     */
+    private fun JSONObject.str(key: String): String {
+        if (isNull(key)) return ""
+        return optString(key).trim().takeUnless { it.equals("null", ignoreCase = true) }.orEmpty()
+    }
+
+    /** Nominal gaya Indonesia, dipakai bila payload tidak membawa real_amount. */
+    private fun formatAmount(amount: Long): String {
+        if (amount <= 0L) return ""
+        return java.text.NumberFormat
+            .getIntegerInstance(java.util.Locale("id", "ID"))
+            .format(amount)
     }
 
     private fun sleepQuietly(ms: Long) {

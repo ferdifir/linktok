@@ -55,6 +55,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var sociabuzzInput: EditText
     private lateinit var btnSociabuzzTest: MaterialButton
     private lateinit var sociabuzzStatus: TextView
+    private lateinit var btnSociabuzzStyle: MaterialButton
+    private lateinit var sociabuzzStyleStatus: TextView
+    private lateinit var groupSociabuzzStyle: MaterialButtonToggleGroup
     private lateinit var groupMode: MaterialButtonToggleGroup
     private lateinit var modeHint: TextView
     private lateinit var usernameInput: EditText
@@ -104,6 +107,7 @@ class MainActivity : AppCompatActivity() {
     private var assetsExpanded = false
     private var quotaChecking = false
     private var sociabuzzProbing = false
+    private var sociabuzzStyleProbing = false
 
     private val busListener = LiveBus.Listener { event -> runOnUiThread { onBusEvent(event) } }
     private val scenePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -136,6 +140,9 @@ class MainActivity : AppCompatActivity() {
         sociabuzzInput = findViewById(R.id.input_sociabuzz)
         btnSociabuzzTest = findViewById(R.id.btn_sociabuzz_test)
         sociabuzzStatus = findViewById(R.id.sociabuzz_status)
+        btnSociabuzzStyle = findViewById(R.id.btn_sociabuzz_style)
+        sociabuzzStyleStatus = findViewById(R.id.sociabuzz_style_status)
+        groupSociabuzzStyle = findViewById(R.id.group_sociabuzz_style)
         groupMode = findViewById(R.id.group_mode)
         modeHint = findViewById(R.id.mode_hint)
         usernameInput = findViewById(R.id.input_username)
@@ -194,6 +201,18 @@ class MainActivity : AppCompatActivity() {
             renderSource()
         }
         btnSociabuzzTest.setOnClickListener { testSociabuzz() }
+        btnSociabuzzStyle.setOnClickListener { syncSociabuzzStyle() }
+        val styleChoice = SociabuzzAlertConfigStore.styleChoice(this).let {
+            if (it in 1..2) it else SociabuzzAlertConfigStore.load(this).style
+        }
+        groupSociabuzzStyle.check(if (styleChoice == 2) R.id.btn_sb_style_2 else R.id.btn_sb_style_1)
+        groupSociabuzzStyle.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            val style = if (checkedId == R.id.btn_sb_style_2) 2 else 1
+            SociabuzzAlertConfigStore.setStyleChoice(this, style)
+            renderSociabuzzStyle()
+            runCatching { OverlayService.reload(this) }
+        }
         mode = prefs.getString(KEY_MODE, OverlayService.MODE_BOTH) ?: OverlayService.MODE_BOTH
         groupMode.check(modeButtonId(mode))
         groupMode.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -279,6 +298,7 @@ class MainActivity : AppCompatActivity() {
         refreshPermissionLabels()
         renderRunning()
         renderCamera()
+        renderSociabuzzStyle()
     }
 
     // -- UI state ----------------------------------------------------------
@@ -312,6 +332,11 @@ class MainActivity : AppCompatActivity() {
         }
         sociabuzzInput.isEnabled = !running
         btnSociabuzzTest.isEnabled = !running && !sociabuzzProbing
+        btnSociabuzzStyle.isEnabled = !running && !sociabuzzStyleProbing
+        groupSociabuzzStyle.isEnabled = !running
+        for (i in 0 until groupSociabuzzStyle.childCount) {
+            groupSociabuzzStyle.getChildAt(i).isEnabled = !running
+        }
         groupMode.isEnabled = !running
         for (i in 0 until groupMode.childCount) {
             groupMode.getChildAt(i).isEnabled = !running
@@ -881,6 +906,88 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Ambil gambar/style alert dari halaman overlay Sociabuzz (warna, GIF,
+     * suara) lalu simpan — dipakai renderer native Style 1/2.
+     */
+    private fun syncSociabuzzStyle() {
+        if (sociabuzzStyleProbing) return
+        val link = sociabuzzInput.text.toString().trim()
+        val id = SociabuzzClient.parseChannelId(link)
+        if (id == null) {
+            findViewById<TextInputLayout>(R.id.til_sociabuzz).error = getString(R.string.sociabuzz_invalid)
+            return
+        }
+        findViewById<TextInputLayout>(R.id.til_sociabuzz).error = null
+        prefs.edit().putString(KEY_SOCIABUZZ, link).apply()
+        sociabuzzStyleProbing = true
+        btnSociabuzzStyle.isEnabled = false
+        btnSociabuzzStyle.setText(R.string.sociabuzz_style_syncing)
+        thread(name = "linktok-sociabuzz-style") {
+            val result = runCatching { SociabuzzAlertConfigFetcher.fetch(id) }
+            runOnUiThread {
+                sociabuzzStyleProbing = false
+                btnSociabuzzStyle.isEnabled = !OverlayService.running
+                btnSociabuzzStyle.setText(R.string.sociabuzz_style_sync)
+                result.onSuccess { res ->
+                    SociabuzzAlertConfigStore.save(this, res.config)
+                    renderSociabuzzStyle()
+                    runCatching { OverlayService.reload(this) }
+                    Toast.makeText(this, "Gaya alert diambil dari dashboard", Toast.LENGTH_SHORT).show()
+                }.onFailure { err ->
+                    val msg = getString(
+                        R.string.sociabuzz_style_fail,
+                        err.message ?: "tidak tersambung",
+                    )
+                    sociabuzzStyleStatus.text = msg
+                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    /** Tampilkan status gaya alert Sociabuzz yang tersimpan. */
+    private fun renderSociabuzzStyle() {
+        val cfg = SociabuzzAlertConfigStore.loadEffective(this)
+        val styleBtn = if (cfg.style == 2) R.id.btn_sb_style_2 else R.id.btn_sb_style_1
+        if (groupSociabuzzStyle.checkedButtonId != styleBtn) groupSociabuzzStyle.check(styleBtn)
+        sociabuzzStyleStatus.text = if (cfg.fromRemote) {
+            getString(
+                R.string.sociabuzz_style_ok,
+                cfg.style,
+                if (cfg.style == 2) "kartu" else "teks",
+            ) + buildString {
+                if (cfg.minAmountToShow > 0) append(" · min Rp${fmt(cfg.minAmountToShow)}")
+                if (!cfg.gifActive) append(" · GIF mati")
+                if (cfg.fromText.isNotBlank()) append(" · \"${cfg.fromText}\"")
+            }
+        } else {
+            getString(R.string.sociabuzz_style_missing)
+        }
+        btnSociabuzzStyle.isEnabled = !OverlayService.running && !sociabuzzStyleProbing
+    }
+
+    private fun fmt(n: Long): String =
+        java.text.NumberFormat.getIntegerInstance(java.util.Locale("id", "ID")).format(n)
+
+    /**
+     * Sinkron gaya alert diam-diam saat mulai (di latar). Gagal → pakai
+     * konfigurasi tersimpan / default, tidak mengganggu start.
+     */
+    private fun refreshSociabuzzStyle(link: String) {
+        val id = SociabuzzClient.parseChannelId(link) ?: return
+        thread(name = "linktok-sociabuzz-style") {
+            runCatching { SociabuzzAlertConfigFetcher.fetch(id) }
+                .onSuccess { res ->
+                    SociabuzzAlertConfigStore.save(applicationContext, res.config)
+                    runCatching { OverlayService.reload(applicationContext) }
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) renderSociabuzzStyle()
+                    }
+                }
+        }
+    }
+
     private fun startOverlay() {
         if (OverlayService.includesOverlay(mode) && !canOverlay()) {
             Toast.makeText(this, "Beri izin overlay dulu", Toast.LENGTH_LONG).show()
@@ -898,6 +1005,9 @@ class MainActivity : AppCompatActivity() {
             findViewById<TextInputLayout>(R.id.til_sociabuzz).error = null
             prefs.edit().putString(KEY_SOCIABUZZ, link).apply()
             beginStart("", "", simulate = false, source = OverlayService.SOURCE_SOCIABUZZ, sociabuzzUrl = link)
+            // Gaya alert ikut dashboard: ambil di latar saat mulai (tidak
+            // menahan start kalau jaringan lambat).
+            refreshSociabuzzStyle(link)
             return
         }
         val username = usernameInput.text.toString().trim()

@@ -133,6 +133,9 @@ class OverlayService : Service() {
     private var server: EventServer? = null
     private var overlayEnabled = false
     private var serverEnabled = false
+    private var socialConfig: SociabuzzAlertConfig = SociabuzzAlertConfig.default()
+    private var audioPlayer: AlertAudioPlayer? = null
+    private var alertHidden = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -148,6 +151,7 @@ class OverlayService : Service() {
             null
         }
         pack = AlertPack.from(this)
+        audioPlayer = AlertAudioPlayer(this)
         queue = AlertQueue(show = ::showAlert, hide = ::hideAlert)
         engine = GoEngine().also { it.setListener { json -> handler.post { handleEvent(json) } } }
     }
@@ -193,11 +197,20 @@ class OverlayService : Service() {
             ACTION_TEST -> {
                 applyMode(mode)
                 ensureForeground("Uji alert")
-                if (overlayEnabled) queue?.enqueue(demoAlert())
+                if (overlayEnabled) {
+                    queue?.enqueue(
+                        if (SociabuzzAlertConfigStore.hasRemote(this)) demoSociabuzzAlert()
+                        else demoAlert()
+                    )
+                }
             }
             ACTION_RELOAD -> {
                 // Pengaturan (posisi/ukuran/pack) berubah saat service masih
-                // jalan: baca ulang lalu gambar ulang window.
+                // jalan: baca ulang lalu gambar ulang window. Intent dikirim
+                // lewat startForegroundService, jadi startForeground wajib
+                // dipanggil — kalau tidak, Android membunuh service setelah
+                // ~5 detik (ForegroundServiceDidNotStartInTimeException).
+                ensureForeground(if (overlayEnabled) "Menunggu interaksi" else "Server event aktif")
                 reloadConfig()
             }
             else -> {
@@ -226,6 +239,7 @@ class OverlayService : Service() {
     /** Baca ulang setelan + pasang ulang window dengan posisi/ukuran baru. */
     private fun reloadConfig() {
         pack = AlertPack.from(this)
+        socialConfig = SociabuzzAlertConfigStore.loadEffective(this)
         if (!overlayEnabled) return
         removeOverlay()
         addOverlay()
@@ -279,6 +293,7 @@ class OverlayService : Service() {
                         )
                     }
                 },
+                onHide = { handler.post { toggleAlertHidden() } },
             )
         } catch (e: Exception) {
             LiveBus.post(
@@ -294,6 +309,17 @@ class OverlayService : Service() {
         client.start()
     }
 
+    /**
+     * Pesan `alert.hide` dari dashboard Sociabuzz: toggle sembunyikan alert
+     * yang sedang tampil (view + suara dimatikan), tekan lagi → muncul lagi.
+     */
+    private fun toggleAlertHidden() {
+        alertHidden = !alertHidden
+        val view = currentView ?: return
+        view.visibility = if (alertHidden) View.GONE else View.VISIBLE
+        if (alertHidden) audioPlayer?.stop() else view.alpha = 1f
+    }
+
     override fun onDestroy() {
         engine?.disconnect()
         engine = null
@@ -305,6 +331,8 @@ class OverlayService : Service() {
         tts?.stop()
         tts?.shutdown()
         tts = null
+        audioPlayer?.stop()
+        audioPlayer = null
         tone?.release()
         tone = null
         handler.removeCallbacksAndMessages(null)
@@ -331,6 +359,14 @@ class OverlayService : Service() {
         // Semua pemetaan event → popup ada di AlertPack (bisa diubah user di
         // layar pengaturan). Service hanya menggambar.
         if (!overlayEnabled) return
+
+        // Donasi Sociabuzz: dirender dengan gaya overlay TRIBE (Style 1/2)
+        // memakai setelan dashboard — bukan template popup LinkTok.
+        if (event.source == LiveEvent.SOURCE_SOCIABUZZ && event.type == LiveEvent.TYPE_DONATION) {
+            val sb = SociabuzzAlertBuilder.build(event, socialConfig) ?: return
+            queue?.enqueue(sb)
+            return
+        }
         val p = pack ?: return
         if (!p.allows(event)) return
         val alert = p.alertFor(event) ?: return
@@ -345,6 +381,27 @@ class OverlayService : Service() {
         speak = "Overlay berhasil dijalankan",
         durationMs = 4000L,
     )
+
+    /**
+     * Contoh alert bergaya Sociabuzz (Style 1/2 dari konfigurasi tersimpan)
+     * untuk pratinjau: nominal 10.000 dari Budi Santoso + catatan.
+     */
+    private fun demoSociabuzzAlert(): Alert {
+        val cfg = socialConfig
+        val demo = LiveEvent(
+            type = LiveEvent.TYPE_DONATION,
+            username = "Budi Santoso",
+            message = "Sukses selalu ya!",
+            amount = 10000L,
+            currency = "IDR",
+            displayAmount = "IDR10.000",
+            fromLabel = cfg.fromText,
+            source = LiveEvent.SOURCE_SOCIABUZZ,
+            kind = "test",
+        )
+        return SociabuzzAlertBuilder.build(demo, cfg)
+            ?: SociabuzzAlertBuilder.build(demo.copy(kind = "notif"), cfg)!!
+    }
 
     // -- overlay window ----------------------------------------------------
 
@@ -422,33 +479,52 @@ class OverlayService : Service() {
     private fun showAlert(alert: Alert) {
         val parent = container ?: return
         val cfg = pack?.cfg ?: OverlayConfig.default()
-        val view = LayoutInflater.from(this).inflate(R.layout.overlay_alert, parent, false)
-        val icon = view.findViewById<TextView>(R.id.alert_icon)
-        val title = view.findViewById<TextView>(R.id.alert_title)
-        val subtitle = view.findViewById<TextView>(R.id.alert_subtitle)
-        icon.text = alert.icon
-        title.text = alert.title
-        if (alert.subtitle.isBlank()) {
-            subtitle.visibility = View.GONE
+        alertHidden = false
+        audioPlayer?.stop()
+
+        val sb = alert.sociabuzz
+        val view: View = if (sb != null) {
+            // Gaya overlay Sociabuzz (Style 1/2) dari setelan dashboard.
+            SociabuzzAlertView(this, socialConfig, sb.content, cfg.scale)
         } else {
-            subtitle.text = alert.subtitle
+            val v = LayoutInflater.from(this).inflate(R.layout.overlay_alert, parent, false)
+            val icon = v.findViewById<TextView>(R.id.alert_icon)
+            val title = v.findViewById<TextView>(R.id.alert_title)
+            val subtitle = v.findViewById<TextView>(R.id.alert_subtitle)
+            icon.text = alert.icon
+            title.text = alert.title
+            if (alert.subtitle.isBlank()) {
+                subtitle.visibility = View.GONE
+            } else {
+                subtitle.text = alert.subtitle
+            }
+            // Ukuran: semua sp & padding dikali scale; lebar maksimum dari setelan.
+            val density = resources.displayMetrics.density
+            styleAlertView(v, cfg.scale, density)
+            v
         }
 
-        // Ukuran: semua sp & padding dikali scale; lebar maksimum dari setelan.
-        // Penting: width = WRAP_CONTENT lalu dibatasi lewat [MaxWidthLinearLayout]
-        // — bukan maxWidth langsung dipakai sebagai width (popup jadi selebar
-        // layar, yang jelas bukan yang user mau).
-        val density = resources.displayMetrics.density
-        styleAlertView(view, cfg.scale, density)
         // Batas lebar: dari setelan, tapi tidak pernah lebih dari 85% lebar
         // layar saat ini — 360dp di layar 320dpi = 720px = penuh, itulah yang
         // bikin popup terlihat memenuhi layar.
         val screenW = if (parent.width > 0) parent.width else resources.displayMetrics.widthPixels
+        val density = resources.displayMetrics.density
         val maxW = minOf(
             ((if (cfg.maxWidthDp > 0) cfg.maxWidthDp else 280) * density).toInt(),
             (screenW * 0.85f).toInt(),
         )
         (view as? MaxWidthLinearLayout)?.maxWidthPx = maxW
+        (view as? SociabuzzAlertView)?.maxWidthPx = maxW
+        // View Sociabuzz dibuat manual (bukan dari XML): view tidak punya
+        // layoutParams sampai ditambahkan, jadi beri dulu. Batas lebar diatur
+        // lewat lp.width = maxW (AT_MOST lewat measure langsung).
+        if (view.layoutParams == null) {
+            view.layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START,
+            )
+        }
         val lp = view.layoutParams as? FrameLayout.LayoutParams
         if (lp != null) {
             lp.width = FrameLayout.LayoutParams.WRAP_CONTENT
@@ -476,6 +552,7 @@ class OverlayService : Service() {
         val view = currentView ?: return
         val parent = container
         currentView = null
+        audioPlayer?.stop()
         view.animate()
             .alpha(0f)
             .translationY(-40f)
@@ -485,6 +562,15 @@ class OverlayService : Service() {
     }
 
     private fun playFeedback(alert: Alert) {
+        val sb = alert.sociabuzz
+        if (sb != null) {
+            // Suara alert Sociabuzz: URL mp3 berurutan (sound → tts → voice
+            // note). Tanpa URL tapi ada tts_text custom alert → TTS Android.
+            audioPlayer?.play(sb.sounds, sb.ttsFallback) { text ->
+                if (ttsReady) tts?.speak(text, TextToSpeech.QUEUE_ADD, null, "alert")
+            }
+            return
+        }
         when (alert.tone) {
             1 -> tone?.startTone(ToneGenerator.TONE_PROP_BEEP2, 180)
             2 -> tone?.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 300)

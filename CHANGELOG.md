@@ -2,6 +2,73 @@
 
 Semua perubahan penting pada aplikasi dicatat di sini.
 
+## [0.2.5] - 2026-12-27
+
+### Peningkatan versi
+- **Versi aplikasi dinaikkan ke 0.2.5 (versionCode 7)** untuk rilis build berikutnya.
+
+### Ditambahkan
+- **Alert pack Sociabuzz gaya TRIBE (Style 1 & Style 2) dirender native**:
+  popup donasi dari sumber Sociabuzz tidak lagi memakai popup `Donasi` biasa,
+  melainkan digambar dengan `SociabuzzAlertView` (tanpa WebView) sesuai
+  konfigurasi dashboard Sociabuzz.
+  - **Ambil gaya alert** dari halaman overlay Sociabuzz (tanpa login):
+    `SociabuzzAlertConfigFetcher` membaca
+    `sociabuzz.com/pro/tribe/alert1/v3/<id>` dan
+    `sociabuzz.com/pro/tribe/alert2/v3/<id>` — warna (`#amount`/`#fullname`
+    `colorAmount`, `#from-label` `colorFrom`, `#note` `colorNote`, `.color1`/
+    `.color2` untuk kartu Style 2), `show_currency`, `min_amount_to_show`,
+    GIF (`const src`, status `#gif_data`), suara default (`def_sound`), dan
+    daftar `customAlert`. Disimpan di prefs (`SociabuzzAlertConfigStore`),
+    disinkron diam-diam saat mulai dan lewat tombol **Ambil gaya alert**.
+  - Pemilih **Style 1 · Teks / Style 2 · Kartu** di layar utama. Style 1:
+    teks transparan ber-outline bayangan hitam; Style 2: kartu bersudut.
+    Teks judul `<nominal> <dari> <nama>` (satu `TextView` ber-span warna agar
+    wrap alami) + baris pesan, dengan wiggle `@keyframes wiggle` ala web.
+  - Urutan suara mengikuti `sound_new()` di web: soundboard → custom alert →
+    suara default (ditimpa `voicy_link`), lalu `tts`, lalu `voice_note`, dan
+    cadangan `TextToSpeech` Android bila custom alert hanya punya `tts_text`.
+    Diputar berurutan lewat `AlertAudioPlayer` (MediaPlayer).
+  - Event `alert.hide` dari dashboard menyembunyikan alert berjalan (dan
+    menghentikan suaranya); durasi tetap 12000 ms (`overlay_timeout`).
+  - Filter `min_amount_to_show` berlaku untuk `notif`/`replay` (bukan `test`),
+    termasuk aturan custom alert per nominal.
+  - Tombol pratinjau (**Uji alert**) memakai gaya Sociabuzz bila konfigurasi
+    sudah diambil.
+  - Donasi dari sumber non-Sociabuzz tetap memakai popup `Donasi` / `AlertPack`
+    seperti sebelumnya. Gaya custom (template Custom) tidak di-porting.
+
+### Diperbaiki
+- **Payload ber-`null` dari Sociabuzz tampil sebagai teks "null"** (mis.
+  **Custom Test Alert** dashboard menampilkan `0 null`): `org.json` bawaan
+  Android mengembalikan string `"null"` dari `optString()` untuk nilai null.
+  Semua pembacaan field Sociabuzz kini lewat helper `JSONObject.str()` yang
+  memperlakukan JSON null sebagai string kosong; nominal memakai
+  `real_currency + real_amount` (atau `qty` + `traktir_item`) sehingga
+  tampil `IDR12,000`.
+- **Nama pendukung terpotong pada Alert Sociabuzz** ketika judul lebih lebar
+  dari batas popup: judul kini satu `TextView` ber-span (wrap alami seperti
+  span inline web) dengan `TextView.maxWidth` mengikuti batas lebar, tidak
+  lagi 3 `TextView` sebaris yang saling menjepit. Bayangan teks Style 1
+  dipertebal (mengikuti 5 lapis `text-shadow` web) supaya terbaca di latar
+  terang.
+- **Style 2 memakai warna teks yang benar**: di web Style 2 semua teks
+  mewarisi `.color1`; sekarang nominal/nama/pesan di Style 2 memakai
+  `colorText` (bukan warna Style 1).
+- **`ACTION_RELOAD` tidak memanggil `startForeground`**: intent yang dikirim
+  lewat `startForegroundService` bisa memicu
+  `ForegroundServiceDidNotStartInTimeException` bila service belum jalan
+  (muncul saat memuat ulang setelah ganti gaya alert). Sekarang
+  `ensureForeground()` dipanggil seperti aksi lain.
+
+### Verifikasi
+- Diuji di TECNO LH6n (Android 14, 320 dpi) dengan build debug: **Ambil gaya
+  alert** tersimpan (`style 1`, `colorAmount #00FF00`, `colorFrom #EEEEEE`,
+  `colorNote #FFFF00`, `gifUrl`, `soundUrl`), render Style 1 dan Style 2,
+  Dashboard **Test Alert** (`IDR10,000 dari Test`) dan **Custom Test Alert**
+  (`IDR12,000 dari fred` + catatan `helo`, GIF, wiggle) tampil tanpa teks
+  "null" atau terpotong.
+
 ## [0.2.4] - 2026-12-26
 
 ### Peningkatan versi

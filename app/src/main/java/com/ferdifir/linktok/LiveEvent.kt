@@ -5,6 +5,16 @@ import org.json.JSONObject
 /**
  * Satu kejadian dari engine internal. Bentuk JSON-nya:
  * {"type":"follow","username":"@budi"} dan sejenisnya.
+ *
+ * Untuk donasi Sociabuzz, field tambahan diisi dari payload Ably supaya
+ * renderer native bisa meniru alert dashboard (nominal berformat, label
+ * "dari", GIF, suara, voice note, kartu lagu):
+ *
+ *   {"type":"donation","username":"Budi","message":"...","amount":10000,
+ *    "currency":"IDR","displayAmount":"IDR 10,000","fromLabel":"dari",
+ *    "gifUrl":"https://...","soundUrl":"https://...","ttsUrl":"https://...",
+ *    "voiceNote":"https://...","songTitle":"...","songArtist":"...",
+ *    "songThumb":"https://...","source":"sociabuzz","kind":"notif"}
  */
 data class LiveEvent(
     val type: String,
@@ -17,6 +27,19 @@ data class LiveEvent(
     val amount: Long = 0L,
     val currency: String = "",
     val ts: Long = 0L,
+    // -- tambahan donasi Sociabuzz (opsional, kosong untuk TikTok) --
+    val displayAmount: String = "",
+    val fromLabel: String = "",
+    val gifUrl: String = "",
+    val soundUrl: String = "",
+    val voicyUrl: String = "",
+    val ttsUrl: String = "",
+    val voiceNote: String = "",
+    val songTitle: String = "",
+    val songArtist: String = "",
+    val songThumb: String = "",
+    val source: String = "",
+    val kind: String = "",
 ) {
     companion object {
         const val TYPE_FOLLOW = "follow"
@@ -28,6 +51,8 @@ data class LiveEvent(
         const val TYPE_ROOM = "room"
         const val TYPE_STATUS = "status"
         const val TYPE_DONATION = "donation"
+
+        const val SOURCE_SOCIABUZZ = "sociabuzz"
 
         fun parse(json: String): LiveEvent? = try {
             val o = JSONObject(json)
@@ -42,6 +67,18 @@ data class LiveEvent(
                 amount = o.optLong("amount"),
                 currency = o.optString("currency"),
                 ts = o.optLong("ts"),
+                displayAmount = o.optString("displayAmount"),
+                fromLabel = o.optString("fromLabel"),
+                gifUrl = o.optString("gifUrl"),
+                soundUrl = o.optString("soundUrl"),
+                voicyUrl = o.optString("voicyUrl"),
+                ttsUrl = o.optString("ttsUrl"),
+                voiceNote = o.optString("voiceNote"),
+                songTitle = o.optString("songTitle"),
+                songArtist = o.optString("songArtist"),
+                songThumb = o.optString("songThumb"),
+                source = o.optString("source"),
+                kind = o.optString("kind"),
             )
         } catch (_: Exception) {
             null
