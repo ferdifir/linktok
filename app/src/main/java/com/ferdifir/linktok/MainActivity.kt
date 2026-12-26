@@ -93,6 +93,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSceneImportFolder: MaterialButton
     private lateinit var btnSceneClearAssets: MaterialButton
     private lateinit var btnSceneRemove: MaterialButton
+    private lateinit var cameraSub: TextView
+    private lateinit var btnCameraToggle: MaterialButton
+    private lateinit var btnCameraSettings: MaterialButton
 
     private val handler = Handler(Looper.getMainLooper())
     private val prefs by lazy { getSharedPreferences("live_overlay", MODE_PRIVATE) }
@@ -171,6 +174,9 @@ class MainActivity : AppCompatActivity() {
         btnSceneImportFolder = findViewById(R.id.btn_scene_import_folder)
         btnSceneClearAssets = findViewById(R.id.btn_scene_clear_assets)
         btnSceneRemove = findViewById(R.id.btn_scene_remove)
+        cameraSub = findViewById(R.id.camera_sub)
+        btnCameraToggle = findViewById(R.id.btn_camera_toggle)
+        btnCameraSettings = findViewById(R.id.btn_camera_settings)
 
         // Username & API key disimpan supaya tidak perlu diketik tiap live.
         usernameInput.setText(prefs.getString(KEY_USERNAME, ""))
@@ -220,6 +226,12 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.row_pack).setOnClickListener {
             startActivity(Intent(this, AlertPackActivity::class.java))
         }
+        btnCameraToggle.setOnClickListener {
+            if (CameraOverlayService.running) stopCameraOverlay() else startCameraOverlay()
+        }
+        btnCameraSettings.setOnClickListener {
+            startActivity(Intent(this, CameraSettingsActivity::class.java))
+        }
         rowAdvanced.setOnClickListener { setAdvancedExpanded(advancedBody.visibility != View.VISIBLE) }
 
         btnServerCopy.setOnClickListener { copyServerUrl() }
@@ -237,6 +249,7 @@ class MainActivity : AppCompatActivity() {
 
         renderMode()
         renderRunning()
+        renderCamera()
         requestNotificationsIfNeeded()
     }
 
@@ -265,6 +278,7 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         refreshPermissionLabels()
         renderRunning()
+        renderCamera()
     }
 
     // -- UI state ----------------------------------------------------------
@@ -791,6 +805,17 @@ class MainActivity : AppCompatActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         val denied = grantResults.isNotEmpty() &&
             grantResults.any { it != PackageManager.PERMISSION_GRANTED }
+        if (requestCode == REQUEST_CAMERA_OVERLAY) {
+            val allGranted = grantResults.isNotEmpty() &&
+                grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+            if (allGranted) {
+                startCameraOverlay()
+            } else {
+                Toast.makeText(this, R.string.camera_perm_denied, Toast.LENGTH_SHORT).show()
+            }
+            refreshPermissionLabels()
+            return
+        }
         if (denied && requestCode == REQUEST_CAMERA) {
             Toast.makeText(this, R.string.perm_camera_denied, Toast.LENGTH_SHORT).show()
         } else if (denied && requestCode == REQUEST_MIC) {
@@ -953,6 +978,41 @@ class MainActivity : AppCompatActivity() {
         handler.postDelayed({ renderRunning() }, 400)
     }
 
+    // -- kamera overlay lokal (mandiri, tanpa server) ----------------------
+
+    private fun startCameraOverlay() {
+        if (!cameraGranted()) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.CAMERA),
+                REQUEST_CAMERA_OVERLAY,
+            )
+            return
+        }
+        if (!canOverlay()) {
+            Toast.makeText(this, R.string.camera_msg_overlay_needed, Toast.LENGTH_LONG).show()
+            requestOverlay()
+            return
+        }
+        CameraOverlayService.start(this)
+        handler.postDelayed({ renderCamera() }, 500)
+    }
+
+    private fun stopCameraOverlay() {
+        CameraOverlayService.stop(this)
+        handler.postDelayed({ renderCamera() }, 250)
+    }
+
+    private fun renderCamera() {
+        val running = CameraOverlayService.running
+        cameraSub.setText(
+            if (running) R.string.camera_main_sub_on else R.string.camera_main_sub_off
+        )
+        btnCameraToggle.setText(
+            if (running) R.string.camera_stop else R.string.camera_start
+        )
+    }
+
     private companion object {
         const val KEY_USERNAME = "username"
         const val KEY_APIKEY = "apikey"
@@ -962,5 +1022,6 @@ class MainActivity : AppCompatActivity() {
         const val REQUEST_CAMERA = 101
         const val REQUEST_MIC = 102
         const val REQUEST_FILES = 103
+        const val REQUEST_CAMERA_OVERLAY = 104
     }
 }

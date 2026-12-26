@@ -79,7 +79,7 @@
     <string name="perm_battery_ok">Service tidak dibatasi baterai</string>
     <string name="perm_battery_need">Belum aktif, service bisa dimatikan saat live</string>
     <string name="perm_camera_title">Kamera</string>
-    <string name="perm_camera_ok">Kamera diizinkan untuk halaman scene</string>
+    <string name="perm_camera_ok">Kamera diizinkan untuk kamera overlay &amp; halaman scene</string>
     <string name="perm_camera_need">Opsional, ketuk untuk memberi izin kamera</string>
     <string name="perm_mic_title">Mikrofon</string>
     <string name="perm_mic_ok">Mikrofon diizinkan untuk halaman scene</string>
@@ -184,4 +184,72 @@
     <string name="editor_open_requires_scene">Belum ada halaman utama</string>
     <string name="cancel">Batal</string>
     <string name="delete">Hapus</string>
+
+    <!-- Kamera overlay lokal (port fitur LinkCam) -->
+    <string name="camera_section_title">Kamera overlay</string>
+    <string name="camera_main_sub_off">Nonaktif — pratinjau kamera lokal, tanpa server</string>
+    <string name="camera_main_sub_on">Aktif — kamera mengambang berjalan di atas aplikasi lain</string>
+    <string name="camera_start">Mulai kamera</string>
+    <string name="camera_stop">Hentikan kamera</string>
+    <string name="camera_settings">Pengaturan</string>
+    <string name="camera_settings_title">Kamera overlay</string>
+    <string name="camera_settings_sub">Pratinjau kamera lokal tanpa server</string>
+    <string name="camera_settings_back">Kembali</string>
+    <string name="camera_msg_overlay_needed">Izinkan LinkTok tampil di atas aplikasi lain untuk menyalakan kamera overlay.</string>
+    <string name="camera_perm_denied">Izin kamera diperlukan untuk kamera overlay.</string>
+
+    <!-- Overlay controls -->
+    <string name="camera_overlay_switch">Ganti kamera</string>
+    <string name="camera_overlay_minimize">Kecilkan</string>
+    <string name="camera_overlay_settings">Pengaturan</string>
+    <string name="camera_overlay_stop">Hentikan kamera</string>
+
+    <!-- Notification -->
+    <string name="camera_notif_channel">Kontrol kamera</string>
+    <string name="camera_notif_title_active">Kamera overlay aktif</string>
+    <string name="camera_notif_title_paused">Kamera overlay dijeda</string>
+    <string name="camera_notif_text">Ketuk untuk membuka pengaturan</string>
+    <string name="camera_notif_minimize">Kecilkan</string>
+    <string name="camera_notif_restore">Pulihkan</string>
+    <string name="camera_notif_touch_on">Aktifkan sentuh</string>
+    <string name="camera_notif_passthrough_off">Tembus sentuhan</string>
+    <string name="camera_notif_stop">Hentikan</string>
+
+    <!-- Errors / messages -->
+    <string name="camera_err_overlay_permission">Periksa izin tampil di atas aplikasi lain.</string>
+    <string name="camera_err_camera_missing">Kamera tidak tersedia.</string>
+    <string name="camera_err_camera_switch">Beralih ke kamera yang tersedia.</string>
+    <string name="camera_err_camera_open">Kamera tidak dapat dibuka. Periksa izin dan tutup aplikasi lain yang memakai kamera.</string>
+    <string name="camera_err_camera_lost">Koneksi kamera terputus. Mulai kembali kamera overlay.</string>
+    <string name="camera_err_camera_settings">Pengaturan kamera tidak didukung.</string>
+
+    <!-- Settings sections -->
+    <string name="camera_section_tampilan">Tampilan</string>
+    <string name="camera_section_interaksi">Interaksi</string>
+    <string name="camera_section_kamera">Kamera</string>
+
+    <!-- Settings items -->
+    <string name="camera_item_shape">Bentuk</string>
+    <string name="camera_item_ratio">Rasio persegi panjang</string>
+    <string name="camera_item_size">Ukuran</string>
+    <string name="camera_item_opacity">Opasitas</string>
+    <string name="camera_item_border_color">Warna bingkai</string>
+    <string name="camera_item_border_width">Ketebalan bingkai</string>
+    <string name="camera_item_lock">Kunci posisi dan ukuran</string>
+    <string name="camera_item_passthrough">Tembus sentuhan</string>
+    <string name="camera_item_passthrough_desc">Tombol di bawah kamera tetap dapat ditekan. Opasitas dibatasi 75% saat tetap hidup.</string>
+    <string name="camera_item_center">Pindahkan ke tengah</string>
+    <string name="camera_item_center_done">Kamera dipindahkan ke tengah</string>
+    <string name="camera_item_back_camera">Gunakan kamera belakang</string>
+    <string name="camera_item_mirror">Cermin kamera depan</string>
+    <string name="camera_item_rotation">Rotasi tambahan</string>
+    <string name="camera_item_zoom">Zoom relatif</string>
+    <string name="camera_item_torch">Senter kamera belakang</string>
+    <string name="camera_item_eco">Hemat baterai</string>
+    <string name="camera_item_eco_desc">Memilih resolusi pratinjau lebih rendah.</string>
+
+    <string name="camera_shape_circle">Lingkaran</string>
+    <string name="camera_shape_square">Persegi</string>
+    <string name="camera_shape_rounded">Sudut membulat</string>
+    <string name="camera_shape_rect">Persegi panjang</string>
 </resources>

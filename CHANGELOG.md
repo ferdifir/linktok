@@ -2,6 +2,43 @@
 
 Semua perubahan penting pada aplikasi dicatat di sini.
 
+## [0.2.4] - 2026-12-26
+
+### Peningkatan versi
+- **Versi aplikasi dinaikkan ke 0.2.4 (versionCode 6)** untuk rilis build berikutnya.
+
+### Ditambahkan
+- **Kamera overlay lokal (port fitur LinkCam)**: pratinjau kamera mengambang di
+  atas aplikasi/game lain lewat `CameraOverlayService` (foreground service tipe
+  `camera`, `TextureView` + Camera1). Berdiri sendiri dari `OverlayService`,
+  server/live, kuota, dan redeem — tidak memerlukan koneksi jaringan.
+  - Kartu **Kamera overlay** di layar utama: status aktif/nonaktif, tombol
+    **Mulai kamera** / **Hentikan kamera**, dan **Pengaturan**.
+  - Layar **Pengaturan kamera**: bentuk (lingkaran, persegi, sudut membulat,
+    persegi panjang) dan rasio, ukuran, opasitas, warna dan ketebalan bingkai,
+    kunci posisi, tembus sentuhan, pindah ke tengah, kamera belakang/depan,
+    cermin, rotasi, zoom, senter, serta hemat baterai.
+  - Interaksi: geser untuk memindahkan, cubit untuk mengubah ukuran
+    (104–420 dp), ketuk untuk menampilkan bilah kontrol (ganti kamera,
+    kecilkan, pengaturan, stop) yang hilang otomatis setelah 3,5 detik, mode
+    mini bubble, dan kunci posisi/ukuran.
+  - Notifikasi kontrol terpisah (`camera_overlay_controls`): kecilkan/pulihkan,
+    tembus sentuhan (opasitas dibatasi 75%), dan hentikan kamera.
+  - Izin `FOREGROUND_SERVICE_CAMERA`; izin kamera dan overlay diminta hanya
+    saat **Mulai kamera** ditekan. Salinan izin **Kamera** di layar utama
+    mencakup kamera overlay dan halaman scene. Fitur kamera tetap opsional
+    (`android.hardware.camera` `required="false"`).
+
+### Verifikasi
+- Build release R8 + resource shrinking berhasil untuk v0.2.4 (versionCode 6).
+  APK ditandatangani sertifikat release (`CN=LinkTok, O=Ferdifir, C=ID`) dan
+  dipublikasikan di `https://linkgo.my.id/downloads/linktok.apk`
+  (SHA-256 `9e0e40dd5ec53d95ef2124bb6b0c94ef83159ba7a1f6bd4bd5e374a54f3db9af`).
+- Diuji di TECNO LH6n (Android 14) memakai APK release R8: kartu kamera
+  overlay, mulai/stop kamera sebagai foreground service tipe `camera`, dan
+  layar **Pengaturan kamera** berjalan tanpa crash/force close, tanpa aktivasi
+  live maupun koneksi server.
+
 ## [0.2.3] - 2026-12-25
 
 ### Peningkatan versi

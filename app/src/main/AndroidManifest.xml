@@ -11,6 +11,7 @@
     <!-- Service yang tetap hidup saat game di depan -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
@@ -61,6 +62,11 @@
             android:label="Alert pack" />
 
         <activity
+            android:name=".CameraSettingsActivity"
+            android:exported="false"
+            android:label="@string/camera_settings_title" />
+
+        <activity
             android:name=".SceneEditorActivity"
             android:exported="false"
             android:label="@string/editor_title"
@@ -81,6 +87,13 @@
             android:exported="false"
             android:label="@string/activation_title"
             android:screenOrientation="portrait" />
+
+        <!-- Kamera overlay lokal: berdiri sendiri dari OverlayService live,
+             tanpa server/engine/redeem. -->
+        <service
+            android:name=".CameraOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
 
         <service
             android:name=".OverlayService"

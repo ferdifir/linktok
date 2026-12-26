@@ -5,6 +5,7 @@ Aplikasi Android untuk menampilkan overlay interaktif dari event TikTok Live di 
 ## Fitur
 
 - Overlay popup reaktif dengan suara dan TTS di atas aplikasi lain
+- Kamera overlay lokal bergaya LinkCam: pratinjau mengambang, bentuk/rasio, ukuran, opasitas, bingkai, cermin, rotasi, zoom, senter, hemat baterai, mode mini, dan kontrol notifikasi — tanpa server maupun kuota live
 - Pengaturan alert pack: template, ikon, judul, ukuran, durasi, dan ambang like
 - Posisi dan ukuran overlay yang dapat diatur lewat pratinjau interaktif
 - Mode Overlay, WebSocket, atau keduanya
@@ -57,6 +58,15 @@ Mapping R8 release tersimpan di `app/build/outputs/mapping/release/mapping.txt`.
    - **Kamera**, **Mikrofon**, dan **File & galeri** (opsional, untuk halaman scene)
 4. Tekan tombol mulai, lalu buka game atau aplikasi lain.
 5. Atur tampilan popup melalui **Alert pack & posisi**, serta halaman scene melalui **Server & halaman scene**.
+
+### Kamera overlay lokal
+
+Kartu **Kamera overlay** di layar utama menjalankan pratinjau kamera mengambang yang sepenuhnya lokal (tanpa server, live TikTok, kuota, atau redeem) dan bisa berjalan bersamaan dengan overlay live:
+
+1. Tekan **Mulai kamera**; izin kamera dan tampil di atas aplikasi lain diminta saat itu juga.
+2. Geser pratinjau untuk memindahkan, cubit untuk mengubah ukuran, ketuk untuk menampilkan kontrol ganti kamera, kecilkan, pengaturan, dan stop.
+3. Buka **Pengaturan** untuk bentuk/rasio, ukuran, opasitas, bingkai, kunci posisi, tembus sentuhan, cermin, rotasi, zoom, senter, dan hemat baterai.
+4. Gunakan notifikasi **Kamera overlay** untuk mode mini, tembus sentuhan, atau menghentikan kamera.
 
 > Pada perangkat Xiaomi, Oppo, Vivo, dan Realme, aktifkan autostart serta kunci aplikasi di daftar recent apps agar service tidak dimatikan sistem.
 
