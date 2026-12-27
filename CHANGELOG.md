@@ -2,6 +2,32 @@
 
 Semua perubahan penting pada aplikasi dicatat di sini.
 
+## [0.2.6] - 2026-12-27
+
+### Peningkatan versi
+- **Versi aplikasi dinaikkan ke 0.2.6 (versionCode 8)** untuk rilis build berikutnya.
+
+### Diubah
+- **Pratinjau Alert pack & posisi kini mengikuti sumber alert**: saat sumber
+  Sociabuzz dipilih dan gaya alert sudah diambil, pratinjau memakai renderer
+  native Sociabuzz (`SociabuzzAlertView`, Style 1 atau Style 2 sesuai pilihan)
+  alih-alih popup LinkTok bawaan. Sumber TikTok tetap menampilkan popup
+  Alert pack seperti sebelumnya.
+- **Kartu pratinjau menjadi pratinjau penuh**: teks koordinat, skala, dan
+  petunjuk panjang dihapus dari kartu; slider **Lebar maksimum** dan **Berapa
+  lama muncul** dipindah ke kartu terpisah. Skala tetap bisa diubah dengan
+  cubit dua jari.
+- **Posisi potret dan lanskap disimpan terpisah** (`pos_x_landscape`/
+  `pos_y_landscape` di `OverlayConfig`), dan kartu pratinjau punya toggle
+  ringkas **Potret / Lanskap** mengambang di pojok kanan atas. Overlay memakai
+  setelan sesuai orientasi layar saat alert tampil, sehingga posisi yang diatur
+  di pratinjau lanskap sama dengan yang muncul saat game lanskap.
+- **Skala alert Sociabuzz ikut menskalakan padding, jarak GIF, dan ukuran
+  gambar** (bukan hanya teks), sehingga cubit terasa sebagai ukuran keseluruhan.
+
+### Catatan rilis
+- Build release R8 + resource shrinking berhasil untuk v0.2.6 (versionCode 8).
+
 ## [0.2.5] - 2026-12-27
 
 ### Peningkatan versi

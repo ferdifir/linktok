@@ -15,10 +15,13 @@ import android.content.Context
  */
 data class OverlayConfig(
     // -- posisi & ukuran window popup --
-    // Titik tengah popup relatif layar: 0..1 (0.5 = tengah). Persentase ini
-    // otomatis menyesuaikan saat layar portrait/landscape berganti.
+    // Titik tengah popup relatif layar: 0..1 (0.5 = tengah). Dipisah untuk
+    // portrait dan landscape supaya pratinjau di layar pengaturan sama
+    // persis dengan yang tampil saat game portrait/landscape.
     val posX: Float = 0.5f,
     val posY: Float = 0.14f,
+    val posXLandscape: Float = 0.5f,
+    val posYLandscape: Float = 0.14f,
     // 0.5 .. 2.0 — mengalikan semua ukuran teks/padding popup
     val scale: Float = 1.0f,
     // maksimum lebar popup (px layar; 0 = 360dp)
@@ -121,9 +124,15 @@ data class OverlayConfig(
                 else -> p.getInt("margin_y", 160) / legacyH.toFloat()
             }.coerceIn(0.05f, 0.95f)
 
+            val posX = p.getFloat("pos_x", 0.5f).coerceIn(0f, 1f)
+            val posY = p.getFloat("pos_y", legacyPosY).coerceIn(0f, 1f)
             return OverlayConfig(
-                posX = p.getFloat("pos_x", 0.5f).coerceIn(0f, 1f),
-                posY = p.getFloat("pos_y", legacyPosY).coerceIn(0f, 1f),
+                posX = posX,
+                posY = posY,
+                // Belum pernah diatur di landscape -> ikuti posisi portrait
+                // (perilaku lama) sampai user menggesernya sendiri.
+                posXLandscape = p.getFloat("pos_x_landscape", posX).coerceIn(0f, 1f),
+                posYLandscape = p.getFloat("pos_y_landscape", posY).coerceIn(0f, 1f),
                 scale = p.getFloat("scale", 1.0f),
                 maxWidthDp = p.getInt("max_width_dp", 280),
                 durationMs = p.getLong("duration_ms", 3500L),
@@ -143,6 +152,8 @@ data class OverlayConfig(
             val e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             e.putFloat("pos_x", cfg.posX.coerceIn(0f, 1f))
             e.putFloat("pos_y", cfg.posY.coerceIn(0f, 1f))
+            e.putFloat("pos_x_landscape", cfg.posXLandscape.coerceIn(0f, 1f))
+            e.putFloat("pos_y_landscape", cfg.posYLandscape.coerceIn(0f, 1f))
             e.remove("anchor")
             e.remove("margin_x")
             e.remove("margin_y")

@@ -8,7 +8,7 @@ Aplikasi Android untuk menampilkan overlay interaktif dari event TikTok Live di 
 - Sumber event **Sociabuzz TRIBE**: tempel link overlay Sociabuzz, lalu alert dukungan dirender native dengan gaya **Style 1 (teks)** atau **Style 2 (kartu)** yang warnanya, GIF, suaranya, dan batas nominalnya diambil dari dashboard Sociabuzz (**Ambil gaya alert**)
 - Kamera overlay lokal bergaya LinkCam: pratinjau mengambang, bentuk/rasio, ukuran, opasitas, bingkai, cermin, rotasi, zoom, senter, hemat baterai, mode mini, dan kontrol notifikasi — tanpa server maupun kuota live
 - Pengaturan alert pack: template, ikon, judul, ukuran, durasi, dan ambang like
-- Posisi dan ukuran overlay yang dapat diatur lewat pratinjau interaktif
+- Posisi dan ukuran overlay yang dapat diatur lewat pratinjau interaktif (pratinjau penuh mengikuti gaya Sociabuzz Style 1/2 bila sumber Sociabuzz, dengan posisi potret dan lanskap terpisah)
 - Mode Overlay, WebSocket, atau keduanya
 - Server event lokal `ws://127.0.0.1:8080/live` untuk aplikasi atau game web di perangkat yang sama
 - Halaman scene HTML custom dengan aset pendamping

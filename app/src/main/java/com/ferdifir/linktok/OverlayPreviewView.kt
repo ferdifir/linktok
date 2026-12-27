@@ -6,6 +6,7 @@ import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
+import android.view.View
 import android.widget.FrameLayout
 import kotlin.math.roundToInt
 
@@ -23,13 +24,31 @@ class OverlayPreviewView @JvmOverloads constructor(
     defStyleAttr: Int = 0,
 ) : FrameLayout(context, attrs, defStyleAttr) {
 
-    private val popup: android.view.View =
+    private val builtInPopup: View =
         LayoutInflater.from(context).inflate(R.layout.overlay_alert, this, false)
+    private var popup: View = builtInPopup
 
-    var posX: Float = 0.5f
+    /** Konfigurasi Sociabuzz; bila diisi, pratinjau memakai gaya Style 1/2. */
+    private var sociabuzzCfg: SociabuzzAlertConfig? = null
+    private var sbPopup: SociabuzzAlertView? = null
+    private var sbScale = -1f
+
+    private var portraitX = 0.5f
+    private var portraitY = 0.14f
+    private var landscapeX = 0.5f
+    private var landscapeY = 0.14f
+
+    /** Pratinjau sedang menampilkan orientasi lanskap (walau HP tegak). */
+    var landscapePreview: Boolean = false
         private set
-    var posY: Float = 0.14f
-        private set
+
+    val posX: Float get() = if (landscapePreview) landscapeX else portraitX
+    val posY: Float get() = if (landscapePreview) landscapeY else portraitY
+    val posXPortrait: Float get() = portraitX
+    val posYPortrait: Float get() = portraitY
+    val posXLandscape: Float get() = landscapeX
+    val posYLandscape: Float get() = landscapeY
+
     var popupScale: Float = 1f
         private set
     private var maxWidthDp: Int = 280
@@ -65,20 +84,71 @@ class OverlayPreviewView @JvmOverloads constructor(
     }
 
     fun setContent(icon: String, title: String, subtitle: String) {
-        popup.findViewById<android.widget.TextView>(R.id.alert_icon).text = icon
-        popup.findViewById<android.widget.TextView>(R.id.alert_title).text = title
-        val sub = popup.findViewById<android.widget.TextView>(R.id.alert_subtitle)
+        builtInPopup.findViewById<android.widget.TextView>(R.id.alert_icon).text = icon
+        builtInPopup.findViewById<android.widget.TextView>(R.id.alert_title).text = title
+        val sub = builtInPopup.findViewById<android.widget.TextView>(R.id.alert_subtitle)
         sub.text = subtitle
         sub.visibility = if (subtitle.isBlank()) GONE else VISIBLE
     }
 
+    /**
+     * Pakai pratinjau bergaya Alert Sociabuzz (Style 1/2) dengan [cfg], atau
+     * null untuk kembali ke popup AlertPack bawaan LinkTok.
+     */
+    fun setSociabuzzConfig(cfg: SociabuzzAlertConfig?) {
+        val wasSociabuzz = sociabuzzCfg != null
+        sociabuzzCfg = cfg
+        sbPopup = null
+        sbScale = -1f
+        if (cfg == null && wasSociabuzz) {
+            if (popup.parent === this) removeView(popup)
+            popup = builtInPopup
+            if (builtInPopup.parent == null) addView(builtInPopup)
+        }
+        refreshPopup()
+    }
+
+    /** Isi contoh untuk pratinjau Sociabuzz, sejalan dengan demo di service. */
+    private fun sbPreviewContent(cfg: SociabuzzAlertConfig): SociabuzzAlertView.Content =
+        SociabuzzAlertView.Content(
+            amount = if (cfg.showCurrency) "IDR10.000" else "10.000",
+            fromText = cfg.fromText.ifBlank { "dari" },
+            supporter = "Budi Santoso",
+            message = "Sukses selalu ya!",
+            gifUrl = cfg.gifUrl,
+        )
+
     /** Pasang setelan tanpa memicu [onChanged]. */
-    fun configure(posX: Float, posY: Float, scale: Float, maxWidthDp: Int) {
-        this.posX = posX.coerceIn(0f, 1f)
-        this.posY = posY.coerceIn(0f, 1f)
-        this.popupScale = scale.coerceIn(0.5f, 2.0f)
+    fun configure(
+        posX: Float,
+        posY: Float,
+        posXLandscape: Float,
+        posYLandscape: Float,
+        scale: Float,
+        maxWidthDp: Int,
+    ) {
+        portraitX = posX.coerceIn(0f, 1f)
+        portraitY = posY.coerceIn(0f, 1f)
+        landscapeX = posXLandscape.coerceIn(0f, 1f)
+        landscapeY = posYLandscape.coerceIn(0f, 1f)
+        popupScale = scale.coerceIn(0.5f, 2.0f)
         this.maxWidthDp = maxWidthDp.coerceIn(120, 360)
         refreshPopup()
+    }
+
+    /** Ganti orientasi pratinjau: potret atau lanskap. */
+    fun setLandscapePreview(landscape: Boolean) {
+        if (landscapePreview == landscape) return
+        landscapePreview = landscape
+        refreshPopup()
+    }
+
+    /** Ukuran layar "nyata" yang ditiru pratinjau (px), sesuai orientasi. */
+    private fun virtualScreen(): Pair<Int, Int> {
+        val dm = resources.displayMetrics
+        val shortSide = minOf(dm.widthPixels, dm.heightPixels).coerceAtLeast(1)
+        val longSide = maxOf(dm.widthPixels, dm.heightPixels).coerceAtLeast(1)
+        return if (landscapePreview) longSide to shortSide else shortSide to longSide
     }
 
     fun setMaxWidthDp(dp: Int) {
@@ -87,9 +157,8 @@ class OverlayPreviewView @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val dm = resources.displayMetrics
-        val aspect = dm.widthPixels.coerceAtLeast(1).toFloat() /
-            dm.heightPixels.coerceAtLeast(1).toFloat()
+        val (realW, realH) = virtualScreen()
+        val aspect = realW.toFloat() / realH.toFloat()
         val availW = MeasureSpec.getSize(widthMeasureSpec)
         val availH = MeasureSpec.getSize(heightMeasureSpec)
         var h = availH.toFloat()
@@ -111,15 +180,42 @@ class OverlayPreviewView @JvmOverloads constructor(
     private fun refreshPopup() {
         if (width <= 0) return
         val dm = resources.displayMetrics
-        val realW = dm.widthPixels.coerceAtLeast(1)
-        previewScale = width.toFloat() / realW
-        styleAlertView(popup, popupScale, dm.density)
+        val (realW, _) = virtualScreen()
+        previewScale = width.toFloat() / realW.toFloat()
         val maxW = minOf(maxWidthDp * dm.density, 0.85f * realW).toInt().coerceAtLeast(1)
-        (popup as? MaxWidthLinearLayout)?.maxWidthPx = maxW
-        popup.measure(
-            MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST),
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
-        )
+        val sbCfg = sociabuzzCfg
+        if (sbCfg != null) {
+            // Gaya Sociabuzz: skala adalah parameter konstruktor (mengalikan
+            // ukuran teks/padding), jadi buat ulang saat skala berubah.
+            var sb = sbPopup
+            if (sb == null || sbScale != popupScale) {
+                if (popup.parent === this) removeView(popup)
+                sb = SociabuzzAlertView(
+                    context,
+                    sbCfg,
+                    sbPreviewContent(sbCfg),
+                    popupScale,
+                    preview = true,
+                )
+                sb.layoutParams = LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT)
+                addView(sb)
+                popup = sb
+                sbPopup = sb
+                sbScale = popupScale
+            }
+            sb.maxWidthPx = maxW
+            sb.measure(
+                MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+            )
+        } else {
+            styleAlertView(builtInPopup, popupScale, dm.density)
+            (builtInPopup as? MaxWidthLinearLayout)?.maxWidthPx = maxW
+            builtInPopup.measure(
+                MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+            )
+        }
         val lp = popup.layoutParams as LayoutParams
         lp.width = popup.measuredWidth
         lp.height = popup.measuredHeight
@@ -143,8 +239,20 @@ class OverlayPreviewView @JvmOverloads constructor(
             .coerceIn(0f, (height - dispH).coerceAtLeast(0f))
         popup.translationX = left
         popup.translationY = top
-        posX = ((left + dispW / 2f) / width).coerceIn(0f, 1f)
-        posY = ((top + dispH / 2f) / height).coerceIn(0f, 1f)
+        setActivePos(
+            ((left + dispW / 2f) / width).coerceIn(0f, 1f),
+            ((top + dispH / 2f) / height).coerceIn(0f, 1f),
+        )
+    }
+
+    private fun setActivePos(x: Float, y: Float) {
+        if (landscapePreview) {
+            landscapeX = x
+            landscapeY = y
+        } else {
+            portraitX = x
+            portraitY = y
+        }
     }
 
     private fun moveBy(dx: Float, dy: Float) {
@@ -157,8 +265,10 @@ class OverlayPreviewView @JvmOverloads constructor(
             .coerceIn(0f, (height - dispH).coerceAtLeast(0f))
         popup.translationX = left
         popup.translationY = top
-        posX = ((left + dispW / 2f) / width).coerceIn(0f, 1f)
-        posY = ((top + dispH / 2f) / height).coerceIn(0f, 1f)
+        setActivePos(
+            ((left + dispW / 2f) / width).coerceIn(0f, 1f),
+            ((top + dispH / 2f) / height).coerceIn(0f, 1f),
+        )
         onChanged?.invoke(posX, posY, popupScale)
     }
 

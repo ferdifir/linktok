@@ -143,6 +143,18 @@
         <item name="strokeColor">@color/toggle_stroke</item>
     </style>
 
+    <!-- Toggle kecil untuk pilihan ringkas (Potret/Lanskap di kartu pratinjau). -->
+    <style name="Widget.Linktok.ToggleButton.Compact" parent="Widget.Linktok.ToggleButton">
+        <item name="android:layout_height">22dp</item>
+        <item name="android:minHeight">22dp</item>
+        <item name="android:paddingStart">5dp</item>
+        <item name="android:paddingEnd">5dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:minWidth">0dp</item>
+    </style>
+
     <!-- Slider ramping: tanpa tick & titik ujung, track tipis, handle ramping. -->
     <style name="Widget.Linktok.Slider" parent="Widget.Material3.Slider">
         <item name="tickVisible">false</item>

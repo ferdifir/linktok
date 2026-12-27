@@ -98,7 +98,8 @@ class SociabuzzAlertView @JvmOverloads constructor(
         gravity = Gravity.CENTER_HORIZONTAL
         clipChildren = false
         clipToPadding = false
-        setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+        val pad = dp(10f * scale)
+        setPadding(pad, pad, pad, pad)
         if (cfg.style == 2) buildStyle2() else buildStyle1()
     }
 
@@ -141,7 +142,12 @@ class SociabuzzAlertView @JvmOverloads constructor(
         val card = LinearLayout(context).apply {
             orientation = VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(26f), dp(16f), dp(26f), dp(24f))
+            setPadding(
+                dp(26f * scale),
+                dp(16f * scale),
+                dp(26f * scale),
+                dp(24f * scale),
+            )
             background = GradientDrawable().apply {
                 setColor(cfg.colorBg)
                 cornerRadius = dp(10f).toFloat()
@@ -216,7 +222,7 @@ class SociabuzzAlertView @JvmOverloads constructor(
         val iv = ImageView(context).apply {
             layoutParams = LayoutParams(dp(160f * scale), dp(160f * scale)).apply {
                 gravity = Gravity.CENTER_HORIZONTAL
-                bottomMargin = dp(10f)
+                bottomMargin = dp(10f * scale)
             }
             scaleType = ImageView.ScaleType.FIT_CENTER
             visibility = View.GONE

@@ -16,7 +16,6 @@ import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
@@ -32,12 +31,12 @@ class AlertPackActivity : AppCompatActivity() {
     private var cfg = OverlayConfig.default()
 
     private lateinit var preview: OverlayPreviewView
-    private lateinit var valuePos: TextView
+    private lateinit var previewHolder: android.widget.FrameLayout
+    private lateinit var groupPreviewOrientation: MaterialButtonToggleGroup
     private lateinit var groupTone: MaterialButtonToggleGroup
     private lateinit var seekMaxWidth: Slider
     private lateinit var seekDuration: Slider
     private lateinit var seekLikeThreshold: Slider
-    private lateinit var valueScale: TextView
     private lateinit var valueMaxWidth: TextView
     private lateinit var valueDuration: TextView
     private lateinit var valueLikeThreshold: TextView
@@ -76,12 +75,12 @@ class AlertPackActivity : AppCompatActivity() {
         titles.putAll(cfg.titles)
 
         preview = findViewById(R.id.preview)
-        valuePos = findViewById(R.id.value_pos)
+        previewHolder = findViewById(R.id.preview_holder)
+        groupPreviewOrientation = findViewById(R.id.group_preview_orientation)
         groupTone = findViewById(R.id.group_tone)
         seekMaxWidth = findViewById(R.id.seek_max_width)
         seekDuration = findViewById(R.id.seek_duration)
         seekLikeThreshold = findViewById(R.id.seek_like_threshold)
-        valueScale = findViewById(R.id.value_scale)
         valueMaxWidth = findViewById(R.id.value_max_width)
         valueDuration = findViewById(R.id.value_duration)
         valueLikeThreshold = findViewById(R.id.value_like_threshold)
@@ -111,8 +110,51 @@ class AlertPackActivity : AppCompatActivity() {
             titles["follow"] ?: "Follow baru!",
             "@budi",
         )
-        preview.configure(cfg.posX, cfg.posY, cfg.scale, maxWidthDp)
+        // Sumber Sociabuzz memakai renderer Alert Style 1/2 sendiri, jadi
+        // pratinjaunya ikut memakai gaya Sociabuzz yang tersimpan (bukan
+        // popup AlertPack bawaan LinkTok).
+        val source = getSharedPreferences("live_overlay", MODE_PRIVATE)
+            .getString("source", OverlayService.SOURCE_TIKTOK)
+        val sbCfg = if (source == OverlayService.SOURCE_SOCIABUZZ &&
+            SociabuzzAlertConfigStore.hasRemote(this)
+        ) {
+            SociabuzzAlertConfigStore.loadEffective(this)
+        } else {
+            null
+        }
+        preview.setSociabuzzConfig(sbCfg)
+        // Pratinjau mengikuti orientasi HP saat ini (potret/lanskap) dan bisa
+        // diganti manual lewat toggle Potret / Lanskap.
+        val startLandscape = resources.displayMetrics.widthPixels >
+            resources.displayMetrics.heightPixels
+        groupPreviewOrientation.check(
+            if (startLandscape) R.id.btn_preview_landscape else R.id.btn_preview_portrait
+        )
+        applyPreviewOrientation(startLandscape)
+        groupPreviewOrientation.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            applyPreviewOrientation(checkedId == R.id.btn_preview_landscape)
+        }
+        preview.configure(
+            cfg.posX,
+            cfg.posY,
+            cfg.posXLandscape,
+            cfg.posYLandscape,
+            cfg.scale,
+            maxWidthDp,
+        )
         preview.onChanged = { _, _, _ -> refreshLabels() }
+    }
+
+    /** Pratinjau lanskap dibuat lebar-pendek supaya tidak ada ruang kosong. */
+    private fun applyPreviewOrientation(landscape: Boolean) {
+        preview.setLandscapePreview(landscape)
+        val h = ((if (landscape) 220 else 440) * resources.displayMetrics.density).toInt()
+        val lp = previewHolder.layoutParams
+        if (lp != null && lp.height != h) {
+            lp.height = h
+            previewHolder.layoutParams = lp
+        }
     }
 
     private fun setupTone() {
@@ -187,13 +229,6 @@ class AlertPackActivity : AppCompatActivity() {
     }
 
     private fun refreshLabels() {
-        valueScale.text = String.format(Locale.US, "Skala %.2f×", preview.popupScale)
-        valuePos.text = String.format(
-            Locale.US,
-            "Titik tengah: %d%% lebar, %d%% tinggi layar",
-            (preview.posX * 100).roundToInt(),
-            (preview.posY * 100).roundToInt(),
-        )
         valueMaxWidth.text = "${maxWidthDp}dp"
         valueDuration.text = "${durationMs}ms"
         valueLikeThreshold.text = "$likeThreshold like"
@@ -244,8 +279,10 @@ class AlertPackActivity : AppCompatActivity() {
         harvestEdits()
         commentPatterns = editCommentPatterns.text?.toString().orEmpty()
         return OverlayConfig(
-            posX = preview.posX,
-            posY = preview.posY,
+            posX = preview.posXPortrait,
+            posY = preview.posYPortrait,
+            posXLandscape = preview.posXLandscape,
+            posYLandscape = preview.posYLandscape,
             scale = preview.popupScale,
             maxWidthDp = maxWidthDp,
             durationMs = durationMs,
@@ -298,7 +335,14 @@ class AlertPackActivity : AppCompatActivity() {
         icons.clear(); icons.putAll(d.icons)
         titles.clear(); titles.putAll(d.titles)
 
-        preview.configure(d.posX, d.posY, d.scale, d.maxWidthDp)
+        preview.configure(
+            d.posX,
+            d.posY,
+            d.posXLandscape,
+            d.posYLandscape,
+            d.scale,
+            d.maxWidthDp,
+        )
         groupTone.check(toneButtonId(tone))
         seekMaxWidth.snapTo(maxWidthDp.toFloat())
         seekDuration.snapTo(durationMs.toFloat())

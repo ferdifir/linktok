@@ -453,8 +453,11 @@ class OverlayService : Service() {
         val h = child.height
         if (pw <= 0 || ph <= 0 || w <= 0 || h <= 0) return
         val cfg = pack?.cfg ?: OverlayConfig.default()
-        val cx = cfg.posX.coerceIn(0f, 1f) * pw
-        val cy = cfg.posY.coerceIn(0f, 1f) * ph
+        val landscape = pw > ph
+        val px = if (landscape) cfg.posXLandscape else cfg.posX
+        val py = if (landscape) cfg.posYLandscape else cfg.posY
+        val cx = px.coerceIn(0f, 1f) * pw
+        val cy = py.coerceIn(0f, 1f) * ph
         val left = (cx - w / 2f).coerceIn(0f, (pw - w).coerceAtLeast(0).toFloat())
         val top = (cy - h / 2f).coerceIn(0f, (ph - h).coerceAtLeast(0).toFloat())
         val lp = child.layoutParams as? FrameLayout.LayoutParams ?: return
