@@ -260,17 +260,21 @@ class OverlayService : Service() {
     private fun injectFake(type: String, message: String = "") {
         val ts = System.currentTimeMillis()
         val user = listOf("@tester", "@budi", "@sari", "@andi", "@dewi").random()
+        // URL foto palsu yang stabil per user, supaya jalur tampilan avatar
+        // ikut teruji (sama bentuknya dengan yang dikirim engine).
+        val photo = "https://p16-sign.tiktokcdn-us.com/avatar/" + user.removePrefix("@") + ".jpeg"
         val o = JSONObject().put("type", type).put("ts", ts)
         when (type) {
             LiveEvent.TYPE_FOLLOW, LiveEvent.TYPE_SHARE, LiveEvent.TYPE_JOIN ->
-                o.put("username", user)
-            LiveEvent.TYPE_GIFT -> o.put("username", user).put("giftName", "Rose")
-                .put("count", 1).put("coins", 1)
+                o.put("username", user).put("avatar", photo)
+            LiveEvent.TYPE_GIFT -> o.put("username", user).put("avatar", photo)
+                .put("giftName", "Rose").put("count", 1).put("coins", 1)
             LiveEvent.TYPE_DONATION -> o.put("username", "Budi Santoso")
+                .put("avatar", photo)
                 .put("message", "Sukses selalu ya!")
                 .put("amount", 10000L).put("currency", "IDR")
-            LiveEvent.TYPE_LIKE -> o.put("username", user).put("count", 5)
-            LiveEvent.TYPE_COMMENT -> o.put("username", user)
+            LiveEvent.TYPE_LIKE -> o.put("username", user).put("avatar", photo).put("count", 5)
+            LiveEvent.TYPE_COMMENT -> o.put("username", user).put("avatar", photo)
                 .put("message", message.ifBlank { "keren banget!" })
             LiveEvent.TYPE_ROOM -> o.put("count", 42 + Random.nextInt(60))
             else -> return

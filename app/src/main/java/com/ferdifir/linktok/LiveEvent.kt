@@ -4,7 +4,8 @@ import org.json.JSONObject
 
 /**
  * Satu kejadian dari engine internal. Bentuk JSON-nya:
- * {"type":"follow","username":"@budi"} dan sejenisnya.
+ * {"type":"follow","username":"@budi","avatar":"https://..."} dan sejenisnya.
+ * Field `avatar` berisi URL foto profil pengirim (kalau ada).
  *
  * Untuk donasi Sociabuzz, field tambahan diisi dari payload Ably supaya
  * renderer native bisa meniru alert dashboard (nominal berformat, label
@@ -27,6 +28,10 @@ data class LiveEvent(
     val amount: Long = 0L,
     val currency: String = "",
     val ts: Long = 0L,
+    // URL foto profil pengirim event (TikTok). Kosong kalau user tidak punya
+    // foto atau event tidak berasal dari user (mis. jumlah penonton). Bisa
+    // kedaluwarsa, jadi dipakai sekali pakai + cache gambar.
+    val avatar: String = "",
     // -- tambahan donasi Sociabuzz (opsional, kosong untuk TikTok) --
     val displayAmount: String = "",
     val fromLabel: String = "",
@@ -67,6 +72,7 @@ data class LiveEvent(
                 amount = o.optLong("amount"),
                 currency = o.optString("currency"),
                 ts = o.optLong("ts"),
+                avatar = o.optString("avatar"),
                 displayAmount = o.optString("displayAmount"),
                 fromLabel = o.optString("fromLabel"),
                 gifUrl = o.optString("gifUrl"),
