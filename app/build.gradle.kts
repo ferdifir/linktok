@@ -73,6 +73,7 @@ dependencies {
 
     // Material 3: kartu, tombol ber-hierarki, switch, slider, text field.
     // Tema di values/themes.xml mengikuti palet gelap aplikasi.
+    implementation("androidx.viewpager:viewpager:1.0.0")
     implementation("com.google.android.material:material:1.12.0")
 
     // Sora Editor (LGPL-2.1) untuk editor kode scene; Monarch untuk pewarnaan

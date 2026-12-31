@@ -14,8 +14,8 @@ import java.util.concurrent.Executors
  * kode redeem. API key Fintar tetap di server (tidak ada di APK).
  */
 object PaymentClient {
-    private const val SUPABASE_URL = "https://svlrqfrhpqjonyahduip.supabase.co"
-    private const val SUPABASE_KEY = "sb_publishable_DQ-97gGmWc0OZ1EUUJL1jQ_pRe7BW0p"
+    internal const val SUPABASE_URL = "https://svlrqfrhpqjonyahduip.supabase.co"
+    internal const val SUPABASE_KEY = "sb_publishable_DQ-97gGmWc0OZ1EUUJL1jQ_pRe7BW0p"
     private const val ENDPOINT = "$SUPABASE_URL/functions/v1/linktok-payment"
 
     private val executor = Executors.newSingleThreadExecutor { r ->

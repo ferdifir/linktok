@@ -260,4 +260,6 @@
     <string name="camera_shape_square">Persegi</string>
     <string name="camera_shape_rounded">Sudut membulat</string>
     <string name="camera_shape_rect">Persegi panjang</string>
+    <string name="live_setup_title">Mulai Live</string>
+    <string name="live_setup_sub">Atur sumber, mode, dan scene untuk live</string>
 </resources>

@@ -34,6 +34,7 @@ data class OverlayConfig(
     val titles: Map<String, String> = defaultTitles(),
     // bunyi: 0 mati, 1 beep, 2 alert, 3 like
     val tone: Int = 1,
+    val glow: Boolean = false,
     // suara TTS untuk follow/gift
     val speak: Boolean = true,
     // Like di TikTok datang per gelombang kecil (1-5 like). Supaya chat tidak
@@ -140,6 +141,7 @@ data class OverlayConfig(
                 icons = mapStr("icon_", defaultIcons()),
                 titles = mapStr("title_", defaultTitles()),
                 tone = p.getInt("tone", 1),
+                glow = p.getBoolean("glow", false),
                 speak = p.getBoolean("speak", true),
                 likeThreshold = p.getInt("like_threshold", 10),
                 commentMode = p.getString("comment_mode", CommentMatcher.MODE_CONTAINS)
@@ -161,6 +163,7 @@ data class OverlayConfig(
             e.putInt("max_width_dp", cfg.maxWidthDp)
             e.putLong("duration_ms", cfg.durationMs)
             e.putInt("tone", cfg.tone)
+            e.putBoolean("glow", cfg.glow)
             e.putBoolean("speak", cfg.speak)
             e.putInt("like_threshold", cfg.likeThreshold)
             e.putString("comment_mode", cfg.commentMode)

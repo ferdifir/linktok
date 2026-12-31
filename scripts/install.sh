@@ -24,7 +24,7 @@ esac
 
 if adb devices | grep -qw device; then
   adb install -r "$APK"
-  adb shell am start -n com.ferdifir.linktok/.MainActivity
+  adb shell am start -n com.ferdifir.linktok/.HomeActivity
 else
   echo "Tidak ada HP tersambung. APK ada di: $APK"
 fi

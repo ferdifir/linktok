@@ -8,7 +8,12 @@ import android.widget.TextView
  * ([OverlayService]) dan pratinjau di layar pengaturan supaya hasil pratinjau
  * sama dengan yang muncul di layar.
  */
-fun styleAlertView(view: View, scale: Float, density: Float) {
+fun styleAlertView(view: View, scale: Float, density: Float, glow: Boolean) {
+    if (glow) {
+        view.setBackgroundResource(R.drawable.bg_modern_glow)
+    } else {
+        view.setBackgroundResource(R.drawable.bg_alert)
+    }
     val s = scale.coerceIn(0.5f, 2.0f)
     val icon = view.findViewById<TextView>(R.id.alert_icon)
     val title = view.findViewById<TextView>(R.id.alert_title)

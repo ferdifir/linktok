@@ -50,7 +50,15 @@ Mapping R8 release tersimpan di `app/build/outputs/mapping/release/mapping.txt`.
 
 ## Penggunaan
 
-1. Isi username TikTok yang sedang live, atau aktifkan **Mode simulasi** untuk pengujian tanpa live.
+Geser banner Beranda atau sentuh indikator untuk membuka Mulai Live, Alert Pack, dan Scene. Beranda menampilkan statistik lokal tujuh hari. Pilih Puncak, Like, atau Gift untuk mengganti grafik. Puncak adalah jumlah penonton bersamaan tertinggi. Simulasi dan event dari halaman tes tidak masuk statistik maupun riwayat.
+
+- **Scene** menyimpan proyek HTML secara terpisah. Scene lama tetap tersedia sebagai proyek pertama. Hentikan live sebelum berpindah proyek. Pilih gambar sampul dari perangkat atau sertakan thumbnail.webp, thumbnail.jpg, atau thumbnail.png di akar folder scene. Gambar pilihan perangkat diprioritaskan dan disimpan di luar server scene. Gunakan **Template → Live Pulse** untuk membuat contoh penghitung like dan interaksi.
+- **Alert** menampilkan 20 popup terakhir berdasarkan waktu dan kategori tanpa menyimpan isi komentar. Pilih **Pengaturan & Preview** untuk mengatur Modern Glow, posisi potret dan lanskap, lalu simpan.
+- **Profil** memakai Supabase Auth dari proyek pembayaran LinkTok untuk masuk dengan email, menampilkan identitas, mengubah metadata nama dan mengganti kata sandi. Sesi hanya disimpan di memori dan berakhir saat proses aplikasi ditutup. LinkGo dan LinkTok menggunakan proyek Supabase yang sama. Aplikasi dan Affiliate mencoba membaca ringkasan akun melalui RPC yang dijelaskan di bawah. Jika belum tersedia, gunakan pintasan LinkGo dengan sesi browser terpisah. Username publik yang dimasukkan di Beranda hanya tersimpan lokal dan tidak mengautentikasi pengguna.
+
+### Mulai live
+
+1. Pilih **Buat Live Sekarang** di Beranda. Isi username TikTok yang sedang live, atau aktifkan **Mode simulasi** untuk pengujian tanpa live.
 2. Pilih mode: **Overlay**, **WebSocket**, atau **Keduanya**.
 3. Berikan izin yang diperlukan:
    - **Tampil di atas aplikasi lain** untuk mode Overlay/Keduanya
@@ -62,7 +70,7 @@ Mapping R8 release tersimpan di `app/build/outputs/mapping/release/mapping.txt`.
 
 ### Kamera overlay lokal
 
-Kartu **Kamera overlay** di layar utama menjalankan pratinjau kamera mengambang yang sepenuhnya lokal (tanpa server, live TikTok, kuota, atau redeem) dan bisa berjalan bersamaan dengan overlay live:
+Kartu **Kamera overlay** di halaman Mulai Live menjalankan pratinjau kamera mengambang yang sepenuhnya lokal (tanpa server, live TikTok, kuota, atau redeem) dan bisa berjalan bersamaan dengan overlay live:
 
 1. Tekan **Mulai kamera**; izin kamera dan tampil di atas aplikasi lain diminta saat itu juga.
 2. Geser pratinjau untuk memindahkan, cubit untuk mengubah ukuran, ketuk untuk menampilkan kontrol ganti kamera, kecilkan, pengaturan, dan stop.
@@ -75,7 +83,7 @@ Kartu **Kamera overlay** di layar utama menjalankan pratinjau kamera mengambang 
 
 LinkTok merupakan aplikasi berbayar. Akses live TikTok diaktifkan per perangkat selama 30 hari:
 
-1. Buka menu **Aktivasi akses**.
+1. Buka **Profil → Akun → Langganan & redeem**.
 2. Pilih **Beli akses 30 hari** untuk membuka halaman checkout resmi.
 3. Setelah pembayaran berhasil, masukkan kode redeem yang diterima.
 4. Kode redeem hanya dapat digunakan sekali dan terikat pada perangkat pertama yang menggunakannya.
@@ -116,3 +124,15 @@ Mode simulasi tetap dapat digunakan tanpa aktivasi.
   (<https://github.com/dingyi222666/monarch-kt>)
 
 Teks lisensi tersedia di `app/src/main/assets/licenses/` dan dapat dibaca dari menu **Lisensi editor** di dalam aplikasi.
+
+## Pratinjau Profil
+
+Pada APK debug saat belum masuk, pilih **Profil → Pratinjau profil tanpa login** untuk mencoba tab Aplikasi, Affiliate dan Akun dengan data contoh. Pratinjau tidak mengirim transaksi atau perubahan akun. Gunakan ikon roda gigi untuk membuka pengaturan profil. Kontrol pengelolaan aplikasi dan payout mengarah ke LinkGo saat memakai akun asli.
+
+## Integrasi profil LinkGo dalam pengembangan
+
+Klien mengusulkan GET `/rest/v1/rpc/linktok_my_profile` dengan JWT pengguna. RPC ini belum diverifikasi atau dipasang di produksi. Cocokkan dengan API LinkGo yang sebenarnya sebelum rilis. Server harus membatasi data ke pengguna terautentikasi berdasarkan `auth.uid()`, menolak pengguna anonim dan menghitung saldo dari transaksi yang sah. Jangan gunakan metadata pengguna untuk saldo atau hak akses.
+
+- Respons berupa objek JSON dengan `user_id`, `apps` dan `affiliate`. Contoh data sintetis tersedia di `scripts/checks/DashboardTest.java`.
+- Setiap aplikasi memiliki judul, waktu pembuatan, visibilitas dan tautan opsional dan gambar `thumbnail_url` di https://linkgo.my.id/. Jumlah uang dinyatakan dalam rupiah bulat. Data penjualan dan payout hanya memerlukan tanggal, jumlah dan status.
+- Unggah, perubahan visibilitas, penghapusan dan pengajuan payout tetap dilakukan di situs LinkGo. Aplikasi tidak mengumpulkan rekening atau mengirim perintah transaksi.

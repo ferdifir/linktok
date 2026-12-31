@@ -222,6 +222,7 @@ class OverlayService : Service() {
                 val apiKey = intent?.getStringExtra(EXTRA_APIKEY).orEmpty()
                 val simulate = intent?.getBooleanExtra(EXTRA_SIMULATE, false) == true
                 val source = intent?.getStringExtra(EXTRA_SOURCE) ?: SOURCE_TIKTOK
+                simulation = source == SOURCE_TIKTOK && simulate
                 val sociabuzzUrl = intent?.getStringExtra(EXTRA_SOCIABUZZ).orEmpty()
                 engine?.disconnect()
                 sociabuzz?.stop()
@@ -274,7 +275,7 @@ class OverlayService : Service() {
             LiveEvent.TYPE_ROOM -> o.put("count", 42 + Random.nextInt(60))
             else -> return
         }
-        handleEvent(o.toString())
+        handleEvent(o.toString(), test = true)
     }
 
     private fun startSociabuzz(overlayUrl: String) {
@@ -345,10 +346,13 @@ class OverlayService : Service() {
 
     // -- event dari Go -----------------------------------------------------
 
-    private fun handleEvent(json: String) {
+    private var simulation = false
+
+    private fun handleEvent(json: String, test: Boolean = false) {
         val event = LiveEvent.parse(json) ?: return
         // Semua event mentah diteruskan ke aplikasi web lain (termasuk room
         // dan komentar yang tidak selalu jadi popup overlay).
+        if (!simulation && !test) LiveStats.record(this, event)
         server?.broadcast(json)
         // Event "room" (jumlah penonton) datang tiap beberapa detik — kalau
         // ikut di-post, status di layar pengaturan tidak pernah sampai ke
@@ -364,13 +368,13 @@ class OverlayService : Service() {
         // memakai setelan dashboard — bukan template popup LinkTok.
         if (event.source == LiveEvent.SOURCE_SOCIABUZZ && event.type == LiveEvent.TYPE_DONATION) {
             val sb = SociabuzzAlertBuilder.build(event, socialConfig) ?: return
-            queue?.enqueue(sb)
+            queue?.enqueue(sb.copy(historyCategory = if (test || simulation) null else "Donasi"))
             return
         }
         val p = pack ?: return
         if (!p.allows(event)) return
         val alert = p.alertFor(event) ?: return
-        queue?.enqueue(alert)
+        queue?.enqueue(alert.copy(historyCategory = if (test || simulation) null else event.type))
     }
 
     private fun demoAlert(): Alert = Alert(
@@ -481,6 +485,7 @@ class OverlayService : Service() {
 
     private fun showAlert(alert: Alert) {
         val parent = container ?: return
+        alert.historyCategory?.let { AlertHistory.add(this, it) }
         val cfg = pack?.cfg ?: OverlayConfig.default()
         alertHidden = false
         audioPlayer?.stop()
@@ -503,7 +508,7 @@ class OverlayService : Service() {
             }
             // Ukuran: semua sp & padding dikali scale; lebar maksimum dari setelan.
             val density = resources.displayMetrics.density
-            styleAlertView(v, cfg.scale, density)
+            styleAlertView(v, cfg.scale, density, cfg.glow)
             v
         }
 

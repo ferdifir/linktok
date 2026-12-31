@@ -25,7 +25,7 @@
             android:id="@+id/alert_title"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/text"
+            android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -34,7 +34,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:textColor="@color/text_dim"
+            android:textColor="#DAD7EE"
             android:textSize="13sp" />
     </LinearLayout>
 </com.ferdifir.linktok.MaxWidthLinearLayout>

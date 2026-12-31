@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <!--
-      Tema Material 3 gelap. Warna aksen TikTok dipakai hemat: hanya tombol
-      utama, indikator aktif, dan status penting. Permukaan memakai tangga
-      terang (bg < surface < surface_2) karena bayangan tidak terbaca di gelap.
-    -->
-    <style name="Theme.LiveOverlay" parent="Theme.Material3.Dark.NoActionBar">
+
+    <style name="Theme.LiveOverlay" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/accent_strong</item>
         <item name="colorOnPrimary">@color/on_accent</item>
         <item name="colorPrimaryContainer">@color/accent_container</item>
@@ -27,8 +23,8 @@
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <!-- Kartu: permukaan lebih terang + garis tipis, tanpa bayangan. -->

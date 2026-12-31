@@ -102,6 +102,10 @@
                 android:text="Posisi &amp; ukuran"
                 android:textAppearance="@style/TextAppearance.Linktok.Section" />
 
+            <CheckBox android:id="@+id/modern_glow" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="Template Modern Glow" />
+            <Button android:id="@+id/position_preset" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="Pilih posisi alert   ▾" />
             <!-- Kartu pratinjau penuh: preview mengisi seluruh kartu, tanpa
                  teks/slider pengganggu di bawahnya. -->
             <com.google.android.material.card.MaterialCardView

@@ -35,7 +35,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:letterSpacing="-0.03"
-                android:text="@string/app_name"
+                android:text="@string/live_setup_title"
                 android:textColor="@color/text"
                 android:textSize="30sp"
                 android:textStyle="bold" />
@@ -44,7 +44,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/app_tagline"
+                android:text="@string/live_setup_sub"
                 android:textColor="@color/text_dim"
                 android:textSize="13sp" />
 
@@ -1085,7 +1085,26 @@
                         android:orientation="vertical"
                         android:padding="16dp">
 
-                        <TextView
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
+                            <ImageView
+                                android:id="@+id/project_cover"
+                                android:layout_width="86dp"
+                                android:layout_height="72dp"
+                                android:layout_marginEnd="12dp"
+                                android:contentDescription="@null"
+                                android:scaleType="centerCrop" />
+                            <Button
+                                android:id="@+id/choose_project"
+                                android:layout_width="0dp"
+                                android:layout_weight="1"
+                                android:layout_height="wrap_content"
+                                android:text="Pilih scene" />
+                        </LinearLayout>
+            <TextView
                             android:id="@+id/scene_status"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

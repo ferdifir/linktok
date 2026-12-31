@@ -21,7 +21,6 @@ import java.nio.charset.CodingErrorAction
  * seluruh isi folder (subfolder dipertahankan).
  */
 object SceneStore {
-    private const val PREFS = "scene_store"
     private const val KEY_NAME = "scene_name"
     private const val DIR = "scene"
     const val MAIN_FILE = "index.html"
@@ -29,16 +28,38 @@ object SceneStore {
     private const val MAX_BYTES = 5L * 1024 * 1024
     const val MAX_TEXT_BYTES = MAX_BYTES
 
+    private fun library(context: Context) = context.getSharedPreferences("library", Context.MODE_PRIVATE)
+    fun active(context: Context) = library(context).getString("active", DIR) ?: DIR
+    fun projects(context: Context) = (library(context).getStringSet("ids", emptySet()).orEmpty() + DIR)
+        .sorted().associateWith { id ->
+            context.getSharedPreferences(id + "_store", Context.MODE_PRIVATE)
+                .getString("project_title", null) ?: context.getSharedPreferences(id + "_store", Context.MODE_PRIVATE)
+                .getString(KEY_NAME, null) ?: if (id == DIR) "Scene utama" else "Scene baru"
+        }
+
+    fun select(context: Context, id: String) {
+        require(id in projects(context))
+        library(context).edit().putString("active", id).apply()
+    }
+
+    fun create(context: Context, name: String) {
+        val id = "scene_" + java.util.UUID.randomUUID()
+        context.getSharedPreferences(id + "_store", Context.MODE_PRIVATE).edit()
+            .putString("project_title", name).apply()
+        library(context).edit().putStringSet("ids", projects(context).keys + id)
+            .putString("active", id).apply()
+    }
+
     /** File HTML utama. */
     fun file(context: Context): File = File(dir(context), FILE)
 
     /** Folder akar yang disajikan di /scene (index.html + aset pendamping). */
-    fun dir(context: Context): File = File(context.filesDir, DIR)
+    fun dir(context: Context): File = File(context.filesDir, active(context))
 
     fun exists(context: Context): Boolean = file(context).let { it.isFile && it.length() > 0 }
 
     fun displayName(context: Context): String =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(active(context) + "_store", Context.MODE_PRIVATE)
             .getString(KEY_NAME, "")
             .orEmpty()
             .ifBlank { "index.html" }
@@ -70,7 +91,7 @@ object SceneStore {
             tmp.delete()
         }
         if (name.equals(FILE, ignoreCase = true)) clearAssets(context)
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(active(context) + "_store", Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_NAME, name)
             .apply()
@@ -127,7 +148,7 @@ object SceneStore {
 
     fun clear(context: Context) {
         dir(context).deleteRecursively()
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(active(context) + "_store", Context.MODE_PRIVATE)
             .edit()
             .remove(KEY_NAME)
             .apply()
@@ -206,7 +227,7 @@ object SceneStore {
         val toClean = normalizeRelative(newRel) ?: error("Nama baru tidak valid")
         if (fromClean == FILE) {
             val name = toClean.substringAfterLast('/')
-            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            context.getSharedPreferences(active(context) + "_store", Context.MODE_PRIVATE)
                 .edit()
                 .putString(KEY_NAME, name)
                 .apply()
@@ -251,7 +272,7 @@ object SceneStore {
         val bytes = src.readBytes()
         writeAtomic(File(dir(context).apply { mkdirs() }, FILE), bytes)
         val name = clean.substringAfterLast('/')
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        context.getSharedPreferences(active(context) + "_store", Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_NAME, name)
             .apply()
@@ -284,7 +305,7 @@ object SceneStore {
     }
 
     private fun ensureMainName(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = context.getSharedPreferences(active(context) + "_store", Context.MODE_PRIVATE)
         if (prefs.getString(KEY_NAME, "").isNullOrBlank()) {
             prefs.edit().putString(KEY_NAME, FILE).apply()
         }

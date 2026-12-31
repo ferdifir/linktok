@@ -209,7 +209,7 @@ class OverlayPreviewView @JvmOverloads constructor(
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
             )
         } else {
-            styleAlertView(builtInPopup, popupScale, dm.density)
+            styleAlertView(builtInPopup, popupScale, dm.density, glow)
             (builtInPopup as? MaxWidthLinearLayout)?.maxWidthPx = maxW
             builtInPopup.measure(
                 MeasureSpec.makeMeasureSpec(maxW, MeasureSpec.AT_MOST),
@@ -243,6 +243,17 @@ class OverlayPreviewView @JvmOverloads constructor(
             ((left + dispW / 2f) / width).coerceIn(0f, 1f),
             ((top + dispH / 2f) / height).coerceIn(0f, 1f),
         )
+    }
+
+    var glow = false
+        set(value) {
+            field = value
+            refreshPopup()
+        }
+
+    fun preset(x: Float, y: Float) {
+        setActivePos(x, y)
+        positionPopup()
     }
 
     private fun setActivePos(x: Float, y: Float) {

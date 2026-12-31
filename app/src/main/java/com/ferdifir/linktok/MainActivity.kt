@@ -252,9 +252,25 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, CameraSettingsActivity::class.java))
         }
         rowAdvanced.setOnClickListener { setAdvancedExpanded(advancedBody.visibility != View.VISIBLE) }
+        if (intent.getBooleanExtra("scenes", false)) {
+            setAdvancedExpanded(true)
+            val scroll = findViewById<android.widget.ScrollView>(R.id.scroll)
+            scroll.post { scroll.fullScroll(View.FOCUS_DOWN) }
+        }
 
         btnServerCopy.setOnClickListener { copyServerUrl() }
         btnServerOpen.setOnClickListener { openTestPage() }
+        findViewById<View>(R.id.choose_project).setOnClickListener {
+            val projects = SceneStore.projects(this)
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Pilih scene")
+                .setItems(projects.values.toTypedArray()) { _, i ->
+                    if (!OverlayService.running) {
+                        SceneStore.select(this, projects.keys.elementAt(i))
+                        renderScene()
+                    }
+                }.show()
+        }
         btnScenePick.setOnClickListener { scenePicker.launch(arrayOf("*/*")) }
         btnSceneOpen.setOnClickListener { openScenePage() }
         btnSceneEditor.setOnClickListener {
@@ -420,6 +436,11 @@ class MainActivity : AppCompatActivity() {
     private fun renderScene() {
         val hasFile = SceneStore.exists(this)
         val assets = SceneStore.assetCount(this)
+        SceneCover.bind(findViewById(R.id.project_cover), SceneStore.active(this))
+        findViewById<android.widget.Button>(R.id.choose_project).apply {
+            isEnabled = !OverlayService.running
+            text = "Pilih scene   ·   " + SceneStore.projects(context)[SceneStore.active(context)] + "   ▾"
+        }
         sceneStatus.text = if (hasFile) {
             getString(R.string.scene_ready, SceneStore.displayName(this))
         } else {

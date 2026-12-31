@@ -95,6 +95,10 @@ class AlertPackActivity : AppCompatActivity() {
         setupSliders()
         setupCommentFilter()
         setupPackRows()
+        if (intent.getBooleanExtra("events", false)) {
+            val list = findViewById<View>(R.id.pack_list)
+            list.post { list.requestRectangleOnScreen(android.graphics.Rect(0, 0, list.width, 100), true) }
+        }
 
         findViewById<Button>(R.id.btn_save).setOnClickListener { save() }
         findViewById<Button>(R.id.btn_preview).setOnClickListener { preview() }
@@ -123,6 +127,20 @@ class AlertPackActivity : AppCompatActivity() {
             null
         }
         preview.setSociabuzzConfig(sbCfg)
+        findViewById<android.widget.CheckBox>(R.id.modern_glow).apply {
+            visibility = if (sbCfg == null) View.VISIBLE else View.GONE
+            isChecked = cfg.glow
+            preview.glow = cfg.glow
+            setOnCheckedChangeListener { _, checked -> preview.glow = checked }
+        }
+        findViewById<View>(R.id.position_preset).setOnClickListener {
+            val positions = arrayOf("Kiri atas", "Tengah atas", "Kanan atas",
+                "Kiri tengah", "Tengah", "Kanan tengah", "Kiri bawah", "Tengah bawah", "Kanan bawah")
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Posisi alert")
+                .setItems(positions) { _, i -> preview.preset((i % 3) / 2f, (i / 3) / 2f) }
+                .show()
+        }
         // Pratinjau mengikuti orientasi HP saat ini (potret/lanskap) dan bisa
         // diganti manual lewat toggle Potret / Lanskap.
         val startLandscape = resources.displayMetrics.widthPixels >
@@ -290,6 +308,7 @@ class AlertPackActivity : AppCompatActivity() {
             icons = LinkedHashMap(icons),
             titles = LinkedHashMap(titles),
             tone = tone,
+            glow = preview.glow,
             speak = checkSpeak.isChecked,
             likeThreshold = likeThreshold,
             commentMode = commentMode,
@@ -327,6 +346,7 @@ class AlertPackActivity : AppCompatActivity() {
         maxWidthDp = d.maxWidthDp
         durationMs = d.durationMs
         tone = d.tone
+        findViewById<android.widget.CheckBox>(R.id.modern_glow).isChecked = d.glow
         speak = d.speak
         likeThreshold = d.likeThreshold
         commentMode = d.commentMode

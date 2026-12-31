@@ -16,6 +16,7 @@ data class Alert(
     val tone: Int = 0,
     val speak: String = "",
     val sociabuzz: SociabuzzAlert? = null,
+    val historyCategory: String? = null,
 )
 
 /**
