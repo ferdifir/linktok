@@ -54,7 +54,7 @@ Geser banner Beranda atau sentuh indikator untuk membuka Mulai Live, Alert Pack,
 
 - **Scene** menyimpan proyek HTML secara terpisah. Scene lama tetap tersedia sebagai proyek pertama. Hentikan live sebelum berpindah proyek. Pilih gambar sampul dari perangkat atau sertakan thumbnail.webp, thumbnail.jpg, atau thumbnail.png di akar folder scene. Gambar pilihan perangkat diprioritaskan dan disimpan di luar server scene. Gunakan **Template → Live Pulse** untuk membuat contoh penghitung like dan interaksi.
 - **Alert** menampilkan 20 popup terakhir berdasarkan waktu dan kategori tanpa menyimpan isi komentar. Pilih **Pengaturan & Preview** untuk mengatur Modern Glow, posisi potret dan lanskap, lalu simpan.
-- **Profil** memakai Supabase Auth dari proyek pembayaran LinkTok untuk masuk dengan email, menampilkan identitas, mengubah metadata nama dan mengganti kata sandi. Sesi hanya disimpan di memori dan berakhir saat proses aplikasi ditutup. LinkGo dan LinkTok menggunakan proyek Supabase yang sama. Aplikasi dan Affiliate mencoba membaca ringkasan akun melalui RPC yang dijelaskan di bawah. Jika belum tersedia, gunakan pintasan LinkGo dengan sesi browser terpisah. Username publik yang dimasukkan di Beranda hanya tersimpan lokal dan tidak mengautentikasi pengguna.
+- **Profil** memakai Supabase Auth dari proyek pembayaran LinkTok untuk masuk dengan email, menampilkan identitas, mengubah metadata nama dan mengganti kata sandi. Sesi hanya disimpan di memori dan berakhir saat proses aplikasi ditutup; access token diperbarui otomatis lewat refresh token, dan bila sesi dicabut server aplikasi kembali ke form masuk. LinkGo dan LinkTok menggunakan proyek Supabase yang sama. Aplikasi dan Affiliate mencoba membaca ringkasan akun melalui RPC yang dijelaskan di bawah. Jika belum tersedia, gunakan pintasan LinkGo dengan sesi browser terpisah.
 
 ### Mulai live
 
@@ -131,8 +131,17 @@ Pada APK debug saat belum masuk, pilih **Profil → Pratinjau profil tanpa login
 
 ## Integrasi profil LinkGo dalam pengembangan
 
-Klien mengusulkan GET `/rest/v1/rpc/linktok_my_profile` dengan JWT pengguna. RPC ini belum diverifikasi atau dipasang di produksi. Cocokkan dengan API LinkGo yang sebenarnya sebelum rilis. Server harus membatasi data ke pengguna terautentikasi berdasarkan `auth.uid()`, menolak pengguna anonim dan menghitung saldo dari transaksi yang sah. Jangan gunakan metadata pengguna untuk saldo atau hak akses.
+Klien memanggil GET `/rest/v1/rpc/linktok_my_profile` dengan JWT pengguna. Fungsinya ada di `supabase/linktok_profile.sql` (security definer, hanya `authenticated`, memakai `auth.uid()` dan menolak pengguna anonim). Jalankan file itu di project Supabase LinkGo setelah mencocokkan nama tabel LinkGo di bagian **INTEGRASI** dengan skema sebenarnya. Saldo dihitung dari transaksi yang sah, bukan dari metadata pengguna.
 
 - Respons berupa objek JSON dengan `user_id`, `apps` dan `affiliate`. Contoh data sintetis tersedia di `scripts/checks/DashboardTest.java`.
 - Setiap aplikasi memiliki judul, waktu pembuatan, visibilitas dan tautan opsional dan gambar `thumbnail_url` di https://linkgo.my.id/. Jumlah uang dinyatakan dalam rupiah bulat. Data penjualan dan payout hanya memerlukan tanggal, jumlah dan status.
 - Unggah, perubahan visibilitas, penghapusan dan pengajuan payout tetap dilakukan di situs LinkGo. Aplikasi tidak mengumpulkan rekening atau mengirim perintah transaksi.
+
+### Uji kontrak
+
+```bash
+javac -cp app/build/tmp/kotlin-classes/debug:<json.jar> -d /tmp/check scripts/checks/DashboardTest.java
+java  -cp /tmp/check:app/build/tmp/kotlin-classes/debug:<json.jar>:<kotlin-stdlib.jar> DashboardTest
+```
+
+`DashboardTest` memeriksa bentuk respons RPC, penolakan saldo negatif/angka tidak valid/tanggal rusak, `affiliate: null`, dan pembuangan tautan di luar `https://linkgo.my.id/`.

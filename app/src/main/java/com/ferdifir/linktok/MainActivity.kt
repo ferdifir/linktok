@@ -439,7 +439,7 @@ class MainActivity : AppCompatActivity() {
         SceneCover.bind(findViewById(R.id.project_cover), SceneStore.active(this))
         findViewById<android.widget.Button>(R.id.choose_project).apply {
             isEnabled = !OverlayService.running
-            text = "Pilih scene   ·   " + SceneStore.projects(context)[SceneStore.active(context)] + "   ▾"
+            text = "Scene: " + SceneStore.projects(context)[SceneStore.active(context)] + "   ▾"
         }
         sceneStatus.text = if (hasFile) {
             getString(R.string.scene_ready, SceneStore.displayName(this))
@@ -680,16 +680,16 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showIdle(text: String = getString(R.string.status_idle)) =
-        renderStatus("Belum berjalan", text, "SIAP", R.color.text_faint, R.color.surface_2, R.color.text_dim)
+        renderStatus("Belum berjalan", text, "SIAP", R.color.dot_idle_on_dark, R.color.surface_2, R.color.text_dim)
 
     private fun showLive(text: String) =
-        renderStatus("Tersambung", text, "LIVE", R.color.ok, R.color.ok_container, R.color.ok)
+        renderStatus("Tersambung", text, "LIVE", R.color.ok_on_dark, R.color.ok_container, R.color.ok)
 
     private fun showWaiting(text: String) =
-        renderStatus("Menunggu", text, "MENUNGGU", R.color.warn, R.color.warn_container, R.color.warn)
+        renderStatus("Menunggu", text, "MENUNGGU", R.color.warn_on_dark, R.color.warn_container, R.color.warn)
 
     private fun showError(text: String) =
-        renderStatus("Gagal menyambung", text, "GAGAL", R.color.accent, R.color.accent_container, R.color.accent_soft)
+        renderStatus("Gagal menyambung", text, "GAGAL", R.color.accent_on_dark, R.color.accent_container, R.color.accent_soft)
 
     private fun onBusEvent(event: LiveEvent) {
         if (event.type == "server") {
@@ -978,9 +978,9 @@ class MainActivity : AppCompatActivity() {
                 cfg.style,
                 if (cfg.style == 2) "kartu" else "teks",
             ) + buildString {
-                if (cfg.minAmountToShow > 0) append(" · min Rp${fmt(cfg.minAmountToShow)}")
-                if (!cfg.gifActive) append(" · GIF mati")
-                if (cfg.fromText.isNotBlank()) append(" · \"${cfg.fromText}\"")
+                if (cfg.minAmountToShow > 0) append(", min Rp${fmt(cfg.minAmountToShow)}")
+                if (!cfg.gifActive) append(", GIF mati")
+                if (cfg.fromText.isNotBlank()) append(", \"${cfg.fromText}\"")
             }
         } else {
             getString(R.string.sociabuzz_style_missing)

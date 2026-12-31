@@ -55,11 +55,11 @@
     <string name="sociabuzz_note">Link overlay bersifat rahasia. Jangan dibagikan. Sociabuzz memakai endpoint internal yang bisa berubah sewaktu-waktu.</string>
     <string name="sociabuzz_invalid">Link overlay Sociabuzz tidak valid</string>
     <string name="sociabuzz_style_sync">Ambil gaya alert</string>
-    <string name="sociabuzz_style_1">Style 1 · Teks</string>
-    <string name="sociabuzz_style_2">Style 2 · Kartu</string>
+    <string name="sociabuzz_style_1">Style 1: teks</string>
+    <string name="sociabuzz_style_2">Style 2: kartu</string>
     <string name="sociabuzz_style_syncing">Mengambil gaya…</string>
     <string name="sociabuzz_style_note">Gaya alert (warna, GIF, suara) mengikuti dashboard Sociabuzz (Style 1 &amp; 2).</string>
-    <string name="sociabuzz_style_ok">Gaya alert diambil: Style %1$d · %2$s</string>
+    <string name="sociabuzz_style_ok">Gaya alert diambil: Style %1$d, %2$s</string>
     <string name="sociabuzz_style_fail">Gagal mengambil gaya alert: %1$s</string>
     <string name="sociabuzz_style_missing">Belum diambil — pakai gaya bawaan</string>
     <string name="hint_username">@username TikTok yang live</string>

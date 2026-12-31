@@ -589,7 +589,7 @@ class SceneEditorActivity : AppCompatActivity() {
             val status = statusNote
                 ?: getString(if (dirty) R.string.editor_status_unsaved else R.string.editor_status_saved)
             fileStatus.text = if (rel == SceneStore.MAIN_FILE) {
-                "$status • ${getString(R.string.editor_status_main)}"
+                "$status, ${getString(R.string.editor_status_main)}"
             } else {
                 status
             }

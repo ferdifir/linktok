@@ -64,7 +64,7 @@ object SceneCover {
                     val date = Instant.ofEpochMilli(main.lastModified()).atZone(ZoneId.systemDefault())
                         .format(DateTimeFormatter.ofPattern("dd MMM yyyy", Locale.forLanguageTag("id-ID")))
                     val bytes = root.walkTopDown().filter { it.isFile }.sumOf { it.length() }
-                    Formatter.formatShortFileSize(app, bytes) + "  •  " + date
+                    Formatter.formatShortFileSize(app, bytes) + ", diubah " + date
                 }
             }.getOrDefault("")
             view.post {

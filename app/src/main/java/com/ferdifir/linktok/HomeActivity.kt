@@ -41,8 +41,26 @@ class HomeActivity : AppCompatActivity() {
         tab = state?.getInt("tab") ?: 0
         metric = state?.getInt("metric") ?: 0
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        page = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; pad(16) }
-        scroll = ScrollView(this).apply { addView(page); isVerticalScrollBarEnabled = false }
+        page = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            // Padding 16dp untuk konten + 8dp ekstra di tiap sisi sebagai ruang shadow kartu.
+            setPadding(dp(24), dp(16), dp(24), dp(24))
+            clipToPadding = false
+            clipChildren = false
+        }
+        scroll = ScrollView(this).apply {
+            // Tinggi MATCH_PARENT supaya isFillViewport memberi page tinggi viewport
+            // penuh dan layout_weight (mis. form login) bisa menengahkan konten.
+            addView(page, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT))
+            isVerticalScrollBarEnabled = false
+            // Agar page bisa mengisi tinggi viewport dan menengahkan konten (form login).
+            isFillViewport = true
+            // Shadow kartu (elevation) tergambar di luar batas view; tanpa ini
+            // ScrollView memotongnya sehingga tepi kartu tampak terpotong rata.
+            clipToPadding = false
+            clipChildren = false
+        }
         root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         nav = LinearLayout(this).apply { setBackgroundColor(white); elevation = dp(8).toFloat(); pad(6) }
         root.addView(nav, -1, -2)
@@ -86,6 +104,9 @@ class HomeActivity : AppCompatActivity() {
             pad(16)
             background = rounded(white, hero)
             elevation = dp(3).toFloat()
+            // Anak ber-elevation (mis. choices/tombol) tidak boleh terpotong tepi kartu.
+            clipChildren = false
+            clipToPadding = false
         }
         addView(card, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(14) })
         card.build()
@@ -107,6 +128,8 @@ class HomeActivity : AppCompatActivity() {
             background = rounded(if (primary) purple else soft, primary)
             minimumHeight = dp(48)
             pad(10)
+            // Jarak antar tombol supaya background rounded tidak saling menempel.
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
             setOnClickListener { click() }
         }
     }
@@ -116,25 +139,37 @@ class HomeActivity : AppCompatActivity() {
         val row = LinearLayout(context)
         addView(row, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) })
         names.forEachIndexed { i, name ->
-            row.label(name, 12, if (selected == i) purple else ink, true).apply {
-                layoutParams = LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(dp(2), 0, dp(2), 0) }
+            val iconId = icons.getOrNull(i)
+            val tint = if (selected >= 0 && selected != i) ink else purple
+            val cell = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                minimumHeight = dp(48)
+                layoutParams = LinearLayout.LayoutParams(0, -1, 1f).apply { setMargins(dp(2), 0, dp(2), 0) }
+                minimumHeight = if (selected == -1 && iconId != null) dp(76) else dp(48)
                 pad(6)
                 background = rounded(if (selected == i) soft else white)
                 isSelected = selected == i
-                if (selected == -1 && icons.isNotEmpty()) {
-                    elevation = dp(2).toFloat()
-                    minimumHeight = dp(76)
-                }
-                icons.getOrNull(i)?.let { id ->
-                    val icon = context.getDrawable(id)?.mutate()
-                    icon?.setTint(if (selected >= 0 && selected != i) ink else purple)
-                    setCompoundDrawablesWithIntrinsicBounds(null, icon, null, null)
-                    compoundDrawablePadding = dp(3)
-                }
+                if (selected == -1 && iconId != null) elevation = dp(2).toFloat()
                 setOnClickListener { choose(i) }
             }
+            if (iconId != null) {
+                val icon = context.getDrawable(iconId)?.mutate()
+                icon?.setTint(tint)
+                cell.addView(ImageView(context).apply {
+                    setImageDrawable(icon)
+                    contentDescription = null
+                    layoutParams = LinearLayout.LayoutParams(dp(22), dp(22)).apply { bottomMargin = dp(3) }
+                })
+            }
+            cell.addView(TextView(context).apply {
+                text = name
+                textSize = 12f
+                setTextColor(if (selected == i) purple else ink)
+                setTypeface(Typeface.DEFAULT, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(-2, -2)
+            })
+            row.addView(cell)
         }
     }
 
@@ -145,6 +180,7 @@ class HomeActivity : AppCompatActivity() {
         back.isEnabled = index != 0
         appCount = null
         page.removeAllViews()
+        page.gravity = Gravity.TOP or Gravity.START
         nav.removeAllViews()
         nav.choices(listOf("Beranda", "Scene", "Alert", "Profil"), index,
             listOf(R.drawable.ic_profile_home, R.drawable.ic_gallery, R.drawable.ic_bell, R.drawable.ic_profile_user), ::show)
@@ -266,24 +302,9 @@ class HomeActivity : AppCompatActivity() {
         val title = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             label("LinkTok", 25, ink, true).setPadding(dp(6), 0, 0, 0)
-            label("Live Interaktif  •  Tanpa Ribet", 11).setPadding(dp(6), 0, 0, 0)
+            label("Live Interaktif untuk TikTok", 11).setPadding(dp(6), 0, 0, 0)
         }
         row.addView(title, LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(ImageButton(context).apply {
-            background = null
-            setImageResource(R.drawable.ic_bell)
-            setColorFilter(ink)
-            contentDescription = "Riwayat alert"
-            setOnClickListener { show(2) }
-        }, dp(46), dp(46))
-        row.label(ProfileAuth.user?.initials ?: "LT", 15, white, true).apply {
-            gravity = Gravity.CENTER
-            background = rounded(purple, true).apply { cornerRadius = dp(22).toFloat() }
-            pad(0)
-            layoutParams = LinearLayout.LayoutParams(dp(42), dp(42))
-            contentDescription = "Profil"
-            setOnClickListener { show(3) }
-        }
         addView(row, LinearLayout.LayoutParams(-1,-2).apply { bottomMargin = dp(14) })
     }
 
@@ -302,28 +323,7 @@ class HomeActivity : AppCompatActivity() {
             }
         }
         block {
-            label("Link Profil Kamu", 17, ink, true)
-            val handle = getSharedPreferences("profile_link", 0).getString("handle", "").orEmpty()
-            if (handle.isEmpty()) {
-                action("Tambahkan link LinkGo") { editLink(handle) }
-            } else {
-                val url = "https://linkgo.my.id/@$handle"
-                label(url, 15, purple, true)
-                choices(listOf("Salin", "Buka ↗", "Ubah"), -1) {
-                    when (it) {
-                        0 -> {
-                            getSystemService(ClipboardManager::class.java)
-                                .setPrimaryClip(ClipData.newPlainText("LinkGo", url))
-                            toast("Link disalin")
-                        }
-                        1 -> open("@$handle")
-                        else -> editLink(handle)
-                    }
-                }
-            }
-        }
-        block {
-            label("Statistik Live   ·   7 hari", 17, ink, true)
+            label("Statistik Live, 7 hari", 17, ink, true)
             val week = listOf("room", "like", "gift").map { LiveStats.week(context, it) }
             choices(listOf("Puncak\n${week[0].maxOrNull()}", "Like\n${week[1].sum()}", "Gift\n${week[2].sum()}"), metric) {
                 metric = it
@@ -332,25 +332,6 @@ class HomeActivity : AppCompatActivity() {
             label(listOf("Puncak penonton per hari", "Like per hari", "Gift per hari")[metric], 12)
             addView(WeekChart(context, week[metric]), -1, dp(96))
         }
-    }
-
-    private fun editLink(handle: String) {
-        val field = EditText(this).apply {
-            hint = "Username LinkGo"
-            isSingleLine = true
-            setText(handle)
-        }
-        AlertDialog.Builder(this).setTitle("Link profil di perangkat ini").setView(field)
-            .setMessage("Gunakan username publik LinkGo. Kosongkan untuk menghapus link.")
-            .setNegativeButton("Batal", null)
-            .setPositiveButton("Simpan") { _, _ ->
-                val value = field.text.toString().trim().removePrefix("@")
-                if (!value.matches(Regex("[a-zA-Z0-9_.-]{0,64}"))) toast("Username tidak valid")
-                else {
-                    getSharedPreferences("profile_link", 0).edit().putString("handle", value).apply()
-                    show(0)
-                }
-            }.show()
     }
 
     private fun template() {
@@ -411,7 +392,7 @@ class HomeActivity : AppCompatActivity() {
                     picker.launch("image/*")
                 }
                 if (active) {
-                    label(if (SceneStore.exists(context)) "Aktif  •  ${SceneStore.assetCount(context)} aset" else "Aktif  •  Belum ada HTML")
+                    label(if (SceneStore.exists(context)) "Aktif dengan ${SceneStore.assetCount(context)} aset" else "Aktif tetapi belum ada HTML")
                     action("Impor HTML & kelola aset") { live(true) }
                     action("Buka editor") { startActivity(Intent(context, SceneEditorActivity::class.java)) }
                     action("Mulai Live", true) { live() }
@@ -449,23 +430,26 @@ class HomeActivity : AppCompatActivity() {
     private fun accountTask(message: String, operation: () -> Unit) {
         val progress = AlertDialog.Builder(this).setMessage("Menghubungkan ke Supabase…")
             .setCancelable(false).show()
+        val number = ++requestNumber
         accountWorker.execute {
             val result = runCatching(operation)
             runOnUiThread {
-                if (!isFinishing && !isDestroyed) {
-                    progress.dismiss()
-                    requestNumber++
-                    dashboard = null
-                    requestedOwner = null
-                    loading = false
-                    val error = result.exceptionOrNull()
-                    toast(when (error) {
-                        null -> message
-                        is ProfileAuth.Failure -> error.message.orEmpty()
-                        else -> "Gagal menghubungi Supabase. Periksa koneksi dan coba lagi."
-                    })
-                    show(section)
-                }
+                if (isDestroyed || isFinishing) return@runOnUiThread
+                progress.dismiss()
+                // Hanya tanggapi bila tidak ada operasi akun lain yang lebih baru.
+                if (number != requestNumber) return@runOnUiThread
+                dashboard = null
+                dashboardError = null
+                requestedOwner = null
+                loading = false
+                dashboardNumber++
+                val error = result.exceptionOrNull()
+                toast(when (error) {
+                    null -> message
+                    is ProfileAuth.Failure -> error.message.orEmpty()
+                    else -> "Gagal menghubungi Supabase. Periksa koneksi dan coba lagi."
+                })
+                show(section)
             }
         }
     }
@@ -515,7 +499,9 @@ class HomeActivity : AppCompatActivity() {
             setColorFilter(color)
             contentDescription = title
             setOnClickListener { click() }
-            this@iconButton.addView(this, dp(48), dp(48))
+            // Jarak kecil supaya tombol ikon berurutan tidak menempel.
+            val params = LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(6) }
+            this@iconButton.addView(this, params)
         }
 
     private fun LinearLayout.field(title: String, password: Boolean = false): EditText {
@@ -562,20 +548,8 @@ class HomeActivity : AppCompatActivity() {
         row(8) {
             addView(ImageView(context).apply { setImageResource(R.drawable.brand_mark) }, dp(34), dp(34))
             label(" Profil", 25, ink, true).flex()
-            iconButton(R.drawable.ic_settings, "Pengaturan profil", ink) {
-                val options = if (ProfileAuth.user == null) arrayOf("Akun", "Profil di LinkGo")
-                    else arrayOf("Akun", "Profil di LinkGo", "Perbarui profil", "Keluar")
-                AlertDialog.Builder(context).setTitle("Pengaturan profil").setItems(options) { _, i ->
-                    when (i) {
-                        0 -> { tab = 2; show(3) }
-                        1 -> open("profil")
-                        2 -> accountTask("Profil diperbarui", ProfileAuth::reload)
-                        3 -> accountTask("Berhasil keluar", ProfileAuth::logout)
-                    }
-                }.show()
-            }
         }
-        if (demo) action("Pratinjau data contoh  ·  Kembali ke login") {
+        if (demo) action("Pratinjau data contoh, kembali ke login") {
             demo = false
             show(3)
         }
@@ -609,8 +583,9 @@ class HomeActivity : AppCompatActivity() {
     private fun LinearLayout.accountHeader(data: LinkGoProfile?) {
         val account = if (demo) previewAccount else ProfileAuth.user
         if (account == null) block {
-            label("Masuk ke LinkTok", 19, ink, true)
+            label("Masuk ke LinkTok", 19, ink, true).gravity = Gravity.CENTER
             label("Gunakan akun Supabase LinkTok. Sesi disimpan selama proses aplikasi aktif.", 13)
+                .apply { gravity = Gravity.CENTER }
             val email = field("Email").apply {
                 inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
             }
@@ -698,19 +673,32 @@ class HomeActivity : AppCompatActivity() {
     private var dashboard: LinkGoProfile? = null
     private var requestedOwner: String? = null
     private var loading = false
+    private var dashboardError: String? = null
     private var requestNumber = 0
+    private var dashboardNumber = 0
 
     private fun loadDashboard(owner: String) {
-        val number = ++requestNumber
+        val number = ++dashboardNumber
         requestedOwner = owner
         loading = true
+        dashboardError = null
         accountWorker.execute {
             val result = runCatching { ProfileAuth.dashboard(owner) }
             runOnUiThread {
-                if (isDestroyed || isFinishing || requestNumber != number || ProfileAuth.user?.id != owner)
+                if (isDestroyed || isFinishing || dashboardNumber != number || ProfileAuth.user?.id != owner)
                     return@runOnUiThread
                 dashboard = result.getOrNull()
+                dashboardError = result.exceptionOrNull()
+                    ?.let { (it as? ProfileAuth.Failure)?.message }
+                    ?: result.exceptionOrNull()?.let { "Gagal menghubungi layanan akun." }
                 loading = false
+                // Sesi bisa gugur saat refresh token ditolak; tampilkan form login lagi.
+                if (ProfileAuth.user == null) {
+                    dashboard = null
+                    requestedOwner = null
+                    show(3)
+                    return@runOnUiThread
+                }
                 if (section == 3 && tab != 2) show(3)
                 else if (section == 3) appCount?.text = dashboard?.apps?.size?.toString() ?: "—"
             }
@@ -722,7 +710,7 @@ class HomeActivity : AppCompatActivity() {
         label(when {
             ProfileAuth.user == null -> "Masuk untuk melihat data akunmu."
             loading -> "Memuat data LinkGo…"
-            else -> "Data LinkGo belum tersedia di aplikasi. Buka situs untuk melihat data terbaru."
+            else -> dashboardError ?: "Data LinkGo belum tersedia di aplikasi. Buka situs untuk melihat data terbaru."
         })
         if (!loading && ProfileAuth.user != null) action("Coba lagi") {
             ProfileAuth.user?.let { loadDashboard(it.id) }
@@ -734,7 +722,7 @@ class HomeActivity : AppCompatActivity() {
 
     private fun manageApp(app: LinkGoProfile.App, task: String) {
         if (demo) return toast("Pratinjau saja")
-        AlertDialog.Builder(this).setTitle("$task · ${app.title}")
+        AlertDialog.Builder(this).setTitle("$task: ${app.title}")
             .setMessage("Lanjutkan di profil LinkGo untuk memilih aplikasi dan mengonfirmasi tindakan.")
             .setNegativeButton("Batal", null)
             .setPositiveButton("Buka LinkGo") { _, _ -> open("profil") }.show()
@@ -822,7 +810,7 @@ class HomeActivity : AppCompatActivity() {
             if (entries.isEmpty()) label(if (demo) "Detail tidak tersedia di pratinjau." else "Belum ada riwayat.")
             entries.forEach {
                 label(rupiah(it.amount), 16, purple, true)
-                label("${it.date}  •  ${it.status}", 13)
+                label("${it.status}, ${it.date}", 13)
             }
         }
         addView(body, -1, -2)
@@ -871,7 +859,7 @@ class HomeActivity : AppCompatActivity() {
         history("Penjualan", data.sales, R.drawable.ic_profile_chart)
         block {
             label("Request payout", 17, ink, true)
-            label("Minimal Rp25.000 · Transfer manual", 13, getColor(R.color.text_dim))
+            label("Minimal Rp25.000, transfer manual", 13, getColor(R.color.text_dim))
             fun payout() {
                 if (demo) toast("Pratinjau saja") else open("profil#affiliate")
             }
@@ -891,14 +879,27 @@ class HomeActivity : AppCompatActivity() {
         val owner = ProfileAuth.user?.id
         if (owner != requestedOwner) {
             dashboard = null
+            dashboardError = null
             requestedOwner = null
             loading = false
-            requestNumber++
+            dashboardNumber++
         }
         if (owner != null && requestedOwner == null) loadDashboard(owner)
         if (owner != null) demo = false
         val data = if (demo) previewData else dashboard?.takeIf { it.owner == owner }
+        val loggedOut = !demo && ProfileAuth.user == null
         profileTitle()
+        // Belum login: judul di atas, form masuk ditengahkan di sisa layar tanpa tab.
+        if (loggedOut) {
+            val center = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+            }
+            addView(center)
+            center.accountHeader(data)
+            return@with
+        }
         accountHeader(data)
         profileTabs()
         when (tab) {
@@ -915,6 +916,9 @@ class HomeActivity : AppCompatActivity() {
                 block {
                     label("Akses LinkTok", 18, ink, true)
                     action("Langganan & redeem") { startActivity(Intent(context, PaymentActivity::class.java)) }
+                }
+                block {
+                    action("Keluar") { accountTask("Berhasil keluar", ProfileAuth::logout) }
                 }
             }
         }

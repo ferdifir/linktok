@@ -33,7 +33,7 @@ function connect() {
     }
     if (['follow','comment','gift','share','join','donation'].includes(e?.type)) {
       const note = document.querySelector('#event')
-      note.textContent = [e.username, e.type, e.giftName || e.message].filter(Boolean).join(' · ')
+      note.textContent = [e.username, e.type, e.giftName || e.message].filter(Boolean).join(', ')
       note.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],300)
     }
   }

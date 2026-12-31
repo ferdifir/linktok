@@ -19,6 +19,12 @@
     <color name="warn">#905000</color>
     <color name="warn_container">#FFF1D9</color>
 
+    <!-- Varian terang untuk teks/titik di atas kartu status gelap (bg_hero). -->
+    <color name="ok_on_dark">#4BE0A4</color>
+    <color name="warn_on_dark">#FFC46B</color>
+    <color name="accent_on_dark">#C9A6FF</color>
+    <color name="dot_idle_on_dark">#9A93B8</color>
+
     <color name="alert_bg">#F214141B</color>
     <color name="ic_launcher_background">#FF1A1A22</color>
 </resources>

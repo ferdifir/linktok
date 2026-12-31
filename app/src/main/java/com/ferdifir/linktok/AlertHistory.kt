@@ -16,7 +16,7 @@ object AlertHistory {
     }
 
     fun add(context: Context, category: String) {
-        val entry = LocalDateTime.now().format(format) + "   ·   " + category
+        val entry = LocalDateTime.now().format(format) + ", " + category
         val items = listOf(entry) + read(context).take(19)
         context.getSharedPreferences("alerts_recent", 0).edit()
             .putString("items", JSONArray(items).toString()).apply()

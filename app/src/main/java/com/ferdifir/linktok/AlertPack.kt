@@ -72,7 +72,7 @@ class AlertPack(val cfg: OverlayConfig) {
                     title = titleBase.ifBlank { "Donasi" },
                     subtitle = buildString {
                         append(who)
-                        if (amount.isNotBlank()) append(" · ").append(amount)
+                        if (amount.isNotBlank()) append(", ").append(amount)
                         if (note.isNotBlank()) append(": ").append(note)
                     },
                     durationMs = maxOf(dur, 4500L),
